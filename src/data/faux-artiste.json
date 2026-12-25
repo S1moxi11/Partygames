@@ -1,0 +1,107 @@
+[
+  {
+    "categorie": "Animal",
+    "sujets": [
+      "Un chat qui fait du surf", "Un éléphant sur un ballon", "Une girafe avec une écharpe", "Un poisson dans un bocal",
+      "Un escargot qui fait la course", "Un chien au volant", "Un pingouin en costume", "Un serpent enroulé autour d’un arbre",
+      "Une araignée dans sa toile", "Une chauve-souris la tête en bas", "Un hérisson qui porte une pomme", "Un requin qui sort de l’eau",
+      "Un canard dans une baignoire", "Un papillon sur une fleur", "Un lapin qui sort d’un chapeau", "Une pieuvre qui jongle",
+      "Un crocodile chez le dentiste", "Une vache qui saute par-dessus la lune"
+    ]
+  },
+  {
+    "categorie": "Nourriture",
+    "sujets": [
+      "Une pizza avec une part en moins", "Un cornet de glace à trois boules", "Un hamburger géant", "Un gâteau d’anniversaire",
+      "Une banane à moitié épluchée", "Une grappe de raisin", "Un hot-dog", "Un œuf au plat",
+      "Une tasse de café fumante", "Un ananas avec des lunettes", "Un cornet de frites", "Une sucette en spirale",
+      "Une bouteille de champagne qui explose", "Un croissant", "Une brochette de barbecue", "Une assiette de spaghettis"
+    ]
+  },
+  {
+    "categorie": "Objet",
+    "sujets": [
+      "Une paire de lunettes", "Un parapluie retourné par le vent", "Une guitare électrique", "Une lampe de bureau",
+      "Un réveil qui sonne", "Un sablier", "Un grille-pain", "Un casque audio",
+      "Un ventilateur", "Un appareil photo", "Un cerf-volant", "Une théière",
+      "Une ampoule allumée", "Une valise trop pleine", "Une paire de ciseaux", "Un trophée",
+      "Une brosse à dents", "Une boule à facettes"
+    ]
+  },
+  {
+    "categorie": "Personnage",
+    "sujets": [
+      "Un pirate avec un crochet", "Un fantôme", "Un robot", "Une sirène",
+      "Un vampire", "Un bonhomme de neige", "Une sorcière sur son balai", "Un super-héros avec une cape",
+      "Un extraterrestre", "Un clown", "Un roi avec sa couronne", "Une momie",
+      "Un ninja", "Le Père Noël coincé dans la cheminée", "Un épouvantail", "Un ange"
+    ]
+  },
+  {
+    "categorie": "Lieu",
+    "sujets": [
+      "Une île déserte avec un palmier", "Un château fort", "Une maison hantée", "Un phare dans la tempête",
+      "Un volcan en éruption", "Une tente sous les étoiles", "Une grande roue", "Un igloo",
+      "Une plage avec un parasol", "Un pont suspendu", "Une station de ski", "Un aquarium",
+      "Un moulin à vent", "Une salle de concert"
+    ]
+  },
+  {
+    "categorie": "Véhicule",
+    "sujets": [
+      "Une montgolfière", "Un vélo à deux places", "Un sous-marin", "Une fusée qui décolle",
+      "Un bateau pirate", "Un tracteur", "Une soucoupe volante", "Un camion de pompiers",
+      "Un hélicoptère", "Une trottinette", "Un train à vapeur", "Une voiture de course",
+      "Une caravane", "Un bus à deux étages"
+    ]
+  },
+  {
+    "categorie": "Métier",
+    "sujets": [
+      "Un pompier avec sa lance", "Un cuisinier avec sa toque", "Une astronaute sur la Lune", "Un boulanger avec ses baguettes",
+      "Une DJ derrière ses platines", "Un magicien et sa baguette", "Un facteur poursuivi par un chien", "Une peintre devant son chevalet",
+      "Un pêcheur au bord d’un lac", "Un plombier sous un évier", "Une chirurgienne masquée", "Un jardinier avec un arrosoir"
+    ]
+  },
+  {
+    "categorie": "Sport",
+    "sujets": [
+      "Un but au football", "Un panier de basket", "Un skieur qui tombe", "Une partie de pétanque",
+      "Un plongeon depuis un tremplin", "Un boxeur K.-O.", "Un match de tennis", "Du tir à l’arc",
+      "Une partie de bowling", "Une haltérophile", "Un golfeur", "Un surfeur dans une vague"
+    ]
+  },
+  {
+    "categorie": "Nature",
+    "sujets": [
+      "Un arc-en-ciel", "Un cactus dans le désert", "Un orage", "Un coucher de soleil sur la mer",
+      "Un tournesol", "Un champignon", "Une cascade", "Un sapin décoré",
+      "Un flocon de neige", "Une tornade", "Un arbre en automne", "Un trèfle à quatre feuilles"
+    ]
+  },
+  {
+    "categorie": "Situation",
+    "sujets": [
+      "Une glissade sur une peau de banane", "Une demande en mariage", "Une panne d’ascenseur", "Un barbecue raté",
+      "Un réveil difficile", "Un embouteillage", "Une photo de mariage", "Une soirée karaoké",
+      "Un pique-nique envahi par les fourmis", "Un déménagement", "Une chasse au trésor", "La queue devant les toilettes",
+      "Un anniversaire surprise", "Un premier baiser", "Une bataille d’oreillers", "Un chien qui mange les devoirs"
+    ]
+  },
+  {
+    "categorie": "Vêtement",
+    "sujets": [
+      "Un chapeau de cow-boy", "Une botte de pluie", "Un nœud papillon", "Une robe de mariée",
+      "Des gants de boxe", "Une couronne", "Un sac à main", "Une chaussette trouée",
+      "Un pull de Noël", "Un maillot de bain à pois"
+    ]
+  },
+  {
+    "categorie": "Monument",
+    "sujets": [
+      "La tour Eiffel", "La tour de Pise", "La statue de la Liberté", "L’Arc de triomphe",
+      "Les pyramides d’Égypte", "Le Colisée", "Big Ben", "Le Mont-Saint-Michel",
+      "Une statue de l’île de Pâques", "Le Sphinx"
+    ]
+  }
+]

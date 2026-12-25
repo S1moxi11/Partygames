@@ -1,0 +1,114 @@
+[
+  {
+    "id": "celebrites",
+    "nom": "Célébrités",
+    "cartes": [
+      "Napoléon", "Céline Dion", "Zinédine Zidane", "Johnny Hallyday", "Marie Curie", "Albert Einstein", "Beyoncé", "Michael Jackson",
+      "Coluche", "Jeanne d’Arc", "Louis XIV", "Cléopâtre", "Édith Piaf", "Kylian Mbappé", "Rihanna", "Barack Obama",
+      "Marilyn Monroe", "Charlie Chaplin", "Molière", "Victor Hugo", "Léonard de Vinci", "Pablo Picasso", "Mozart", "Beethoven",
+      "Usain Bolt", "Rafael Nadal", "Aya Nakamura", "Stromae", "Angèle", "Omar Sy", "Jean Dujardin", "Florence Foresti",
+      "Cyril Lignac", "Philippe Etchebest", "Denis Brogniart", "Stéphane Bern", "Teddy Riner", "Antoine Dupont", "Thomas Pesquet", "Brigitte Bardot",
+      "Louis de Funès", "Serge Gainsbourg", "Claude François", "Dalida", "Mylène Farmer", "Taylor Swift", "Lady Gaga", "Elvis Presley",
+      "Freddie Mercury", "Madonna", "Shakira", "Bruce Lee", "Leonardo DiCaprio", "Gandhi", "Nelson Mandela", "Christophe Colomb",
+      "Jules César", "Vercingétorix", "Gustave Eiffel", "Coco Chanel"
+    ]
+  },
+  {
+    "id": "personnages",
+    "nom": "Personnages",
+    "cartes": [
+      "Harry Potter", "Dark Vador", "Batman", "Spider-Man", "Mario", "Sonic", "Pikachu", "James Bond",
+      "Indiana Jones", "Sherlock Holmes", "Astérix", "Obélix", "Tintin", "Le capitaine Haddock", "Lucky Luke", "Gaston Lagaffe",
+      "Le Père Noël", "La Petite Sirène", "Blanche-Neige", "Pinocchio", "Peter Pan", "Le capitaine Crochet", "Shrek", "Bob l’éponge",
+      "Homer Simpson", "Gollum", "Gandalf", "Dracula", "Frankenstein", "King Kong", "Godzilla", "Tarzan",
+      "Zorro", "Robin des Bois", "Le Petit Chaperon rouge", "Cendrillon", "La Reine des neiges", "Buzz l’Éclair", "Nemo", "Le Joker",
+      "Hulk", "Wonder Woman", "Barbie", "Lara Croft", "Arsène Lupin", "Quasimodo", "D’Artagnan", "Le Chat potté",
+      "Un Minion", "Chewbacca", "Winnie l’ourson", "Popeye", "Mickey", "Scooby-Doo", "Jack Sparrow", "Cruella",
+      "La Schtroumpfette", "Naruto", "Son Goku", "Pac-Man"
+    ]
+  },
+  {
+    "id": "ecran",
+    "nom": "Films, séries et chansons",
+    "cartes": [
+      "Titanic", "Star Wars", "Intouchables", "Bienvenue chez les Ch’tis", "Le Père Noël est une ordure", "Les Bronzés font du ski", "Kaamelott", "Koh-Lanta",
+      "Fort Boyard", "Top Chef", "The Voice", "La Grande Vadrouille", "Le Dîner de cons", "Amélie Poulain", "Matrix", "Jurassic Park",
+      "Le Roi lion", "Les Dents de la mer", "Retour vers le futur", "Friends", "Game of Thrones", "La Casa de papel", "Stranger Things", "Squid Game",
+      "OSS 117", "Taxi", "Questions pour un champion", "Des chiffres et des lettres", "L’amour est dans le pré", "Plus belle la vie", "Burger Quiz", "La Marseillaise",
+      "Les Lacs du Connemara", "Alexandrie Alexandra", "La Macarena", "Gangnam Style", "Allumer le feu", "La Danse des canards", "Dirty Dancing", "Ghostbusters"
+    ]
+  },
+  {
+    "id": "objets",
+    "nom": "Objets",
+    "cartes": [
+      "Une brosse à dents", "Un parapluie", "Un sèche-cheveux", "Une tondeuse à gazon", "Un tire-bouchon", "Un micro-ondes", "Une boule à facettes", "Un trampoline",
+      "Une perruque", "Un dentier", "Un aspirateur", "Un cerf-volant", "Un hamac", "Une poussette", "Une valise à roulettes", "Une boule de cristal",
+      "Une bouée canard", "Un fer à repasser", "Un appareil à raclette", "Une guirlande électrique", "Un vélo d’appartement", "Un sac de couchage", "Une montgolfière", "Un parachute",
+      "Des béquilles", "Un casque de chantier", "Un sifflet", "Une cornemuse", "Des talons aiguilles", "Une bougie d’anniversaire", "Une perceuse", "Des menottes",
+      "Un masque de plongée", "Une télécommande", "Une loupe", "Un extincteur", "Un biberon", "Un yo-yo", "Un hula-hoop", "Un rouleau à pâtisserie",
+      "Un coussin péteur", "Une pince à épiler", "Un pistolet à eau", "Une tapette à mouches", "Un détecteur de fumée"
+    ]
+  },
+  {
+    "id": "situations",
+    "nom": "Situations",
+    "cartes": [
+      "Changer une couche", "Monter un meuble en kit", "Passer le permis", "Faire la vaisselle", "Rater son bus", "Chercher ses clés", "Faire du stop", "Prendre un coup de soleil",
+      "Marcher dans une crotte", "Danser un slow", "Rester coincé dans un ascenseur", "Avoir le hoquet", "Faire un créneau", "Demander quelqu’un en mariage", "S’endormir au cinéma", "Manger trop épicé",
+      "Faire la sieste", "Marcher sur un Lego", "Passer la douane", "Promener son chien", "Faire un selfie", "Jouer à la pétanque", "Traire une vache", "Allumer un barbecue",
+      "Construire un château de sable", "Chanter sous la douche", "Se brûler la langue", "Avoir une crampe", "Faire semblant de travailler", "Porter un toast", "Enfiler un jean trop petit", "Faire sauter une crêpe",
+      "Écraser un moustique", "Ouvrir un bocal impossible", "Glisser sur du verglas", "Se réveiller en retard", "Souffler ses bougies", "Mettre des lentilles", "Rater une photo de groupe", "Attendre son tour chez le dentiste"
+    ]
+  },
+  {
+    "id": "expressions",
+    "nom": "Expressions",
+    "cartes": [
+      "Poser un lapin", "Avoir un chat dans la gorge", "Tomber dans les pommes", "Avoir la gueule de bois", "Donner sa langue au chat", "Avoir le cafard", "Se mettre le doigt dans l’œil", "Raconter des salades",
+      "Avoir un poil dans la main", "Manger les pissenlits par la racine", "Coûter les yeux de la tête", "Mettre la charrue avant les bœufs", "Quand les poules auront des dents", "Être dans la lune", "Prendre ses jambes à son cou", "Avoir le cœur sur la main",
+      "Jeter l’éponge", "Il pleut des cordes", "Noyer le poisson", "Sauter du coq à l’âne", "Avoir une araignée au plafond", "Une aiguille dans une botte de foin", "Mettre les pieds dans le plat", "Péter les plombs",
+      "Faire la grasse matinée", "Être une poule mouillée", "Le beurre et l’argent du beurre", "Tourner autour du pot", "Filer à l’anglaise", "Vendre la peau de l’ours", "Avoir un coup de barre", "Tirer les vers du nez",
+      "Être au bout du rouleau", "Pleurer comme une madeleine", "Se faire rouler dans la farine"
+    ]
+  },
+  {
+    "id": "lieux",
+    "nom": "Lieux",
+    "cartes": [
+      "La tour Eiffel", "Disneyland", "Las Vegas", "Le cabinet du dentiste", "Un commissariat", "Un cimetière", "Une boîte de nuit", "Un sauna",
+      "Une fête foraine", "Le métro à l’heure de pointe", "Un supermarché", "Un zoo", "La Lune", "L’Everest", "Un igloo", "Une caserne de pompiers",
+      "Un tribunal", "Une prison", "Les pyramides d’Égypte", "Un casino", "Un camping", "La Grande Muraille de Chine", "Une station-service", "Le Mont-Saint-Michel",
+      "Une piscine à boules"
+    ]
+  },
+  {
+    "id": "metiers",
+    "nom": "Métiers",
+    "cartes": [
+      "Un pompier", "Un magicien", "Une garde du corps", "Un facteur", "Un arbitre", "Une coiffeuse", "Un boucher", "Un clown",
+      "Une astronaute", "Une chirurgienne", "Un maître-nageur", "Un croque-mort", "Une photographe", "Un chef d’orchestre", "Un videur de boîte", "Un dresseur de lions",
+      "Un plombier", "Une danseuse étoile", "Un contrôleur de train", "Un testeur de matelas", "Un paparazzi", "Un gondolier", "Un mime", "Une cascadeuse",
+      "Un présentateur météo"
+    ]
+  },
+  {
+    "id": "animaux",
+    "nom": "Animaux",
+    "cartes": [
+      "Un paresseux", "Un flamant rose", "Une autruche", "Un kangourou", "Un poisson rouge", "Un hérisson", "Un crabe", "Une pieuvre",
+      "Un pingouin", "Un paon", "Une girafe", "Un gorille", "Un escargot", "Un moustique", "Un caniche", "Un requin",
+      "Une taupe", "Un coq", "Un chameau", "Un caméléon", "Un castor", "Une chauve-souris", "Un ours polaire", "Un lama",
+      "Un ver luisant"
+    ]
+  },
+  {
+    "id": "table",
+    "nom": "À table",
+    "cartes": [
+      "Une raclette", "Un kebab", "Des spaghettis", "Une baguette", "Un camembert", "Une choucroute", "Un mille-feuille", "Des escargots au beurre",
+      "Un artichaut", "Une huître", "Un piment", "Un œuf à la coque", "Une pastèque", "Du pop-corn", "Une bûche de Noël", "Un café très serré",
+      "Une pizza quatre fromages", "Une barbe à papa", "Un cornichon", "Une crème brûlée"
+    ]
+  }
+]

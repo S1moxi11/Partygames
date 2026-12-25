@@ -1,0 +1,46 @@
+{
+  "lettres": {
+    "courantes": "ABCDEFGHIJLMNOPRSTV",
+    "difficiles": "KQUWXYZ"
+  },
+  "packs": [
+    {
+      "id": "classique",
+      "nom": "Classique",
+      "categories": ["Prénom", "Pays ou ville", "Animal", "Fruit ou légume", "Métier", "Objet"]
+    },
+    {
+      "id": "soiree",
+      "nom": "Soirée",
+      "categories": ["Boisson", "Chanson", "Excuse pour rentrer tôt", "Truc qu’on perd en soirée", "Plat de fin de soirée", "Prénom d’ex"]
+    },
+    {
+      "id": "pop",
+      "nom": "Pop culture",
+      "categories": ["Film", "Série", "Personnage de fiction", "Chanteur ou groupe", "Jeu vidéo ou jeu de société", "Marque"]
+    },
+    {
+      "id": "absurde",
+      "nom": "Absurde",
+      "categories": ["Nom de fromage inventé", "Titre de film nul", "Raison de divorcer", "Superpouvoir inutile", "Nom de bateau", "Truc à ne pas dire à un enterrement"]
+    }
+  ],
+  "categories": [
+    "Prénom", "Pays ou ville", "Animal", "Fruit ou légume", "Métier", "Objet",
+    "Boisson", "Plat", "Dessert", "Fromage", "Épice ou condiment", "Bonbon ou gâteau",
+    "Film", "Série", "Chanson", "Chanteur ou groupe", "Acteur ou actrice", "Livre ou BD",
+    "Personnage de fiction", "Personnage historique", "Super-héros ou méchant", "Jeu vidéo ou jeu de société", "Émission de télé", "Célébrité",
+    "Marque", "Application ou site", "Magasin", "Voiture", "Vêtement", "Chaussure ou accessoire",
+    "Couleur", "Fleur ou arbre", "Insecte", "Oiseau", "Animal marin", "Race de chien ou de chat",
+    "Ville de France", "Capitale", "Monument", "Fleuve, mer ou montagne", "Lieu de vacances", "Rue ou station de métro",
+    "Sport", "Sportif ou sportive", "Instrument de musique", "Loisir", "Matière scolaire", "Partie du corps",
+    "Maladie ou bobo", "Outil", "Meuble", "Truc dans la cuisine", "Truc dans la salle de bain", "Truc dans un sac",
+    "Truc qui pue", "Truc qui fait peur", "Truc rond", "Truc qui brille", "Truc qu’on perd en soirée", "Truc qu’on cache",
+    "Verbe", "Adjectif pour ton voisin", "Mot anglais", "Mot de plus de huit lettres", "Insulte gentille", "Juron de grand-père",
+    "Surnom amoureux", "Prénom d’ex", "Prénom de chat", "Nom de groupe de rock inventé", "Nom de bateau", "Nom de fromage inventé",
+    "Titre de film nul", "Excuse pour rentrer tôt", "Excuse pour ne pas travailler", "Raison de divorcer", "Raison d’appeler la police", "Cadeau raté",
+    "Superpouvoir inutile", "Phobie", "Plat de fin de soirée", "Ingrédient de pizza", "Parfum de glace", "Cocktail",
+    "Truc à emporter sur une île déserte", "Truc à ne pas dire à un premier rencard", "Truc à ne pas dire à un enterrement", "Phrase de prof", "Phrase de parent", "Sujet de dispute en famille",
+    "Déguisement", "Mot qu’on dit en voiture", "Truc qu’on fait sous la douche", "Raison de se lever la nuit"
+  ]
+}

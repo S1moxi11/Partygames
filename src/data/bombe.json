@@ -1,0 +1,52 @@
+{
+  "categorie": [
+    "Un truc qu’on trouve dans une salle de bain", "Une excuse pour arriver en retard", "Un fromage", "Une marque de voiture",
+    "Un animal de la ferme", "Une capitale", "Un super-héros", "Un légume que les enfants détestent",
+    "Une raison de rompre", "Un truc qu’on perd tout le temps", "Un cocktail", "Un film avec un animal",
+    "Un sport olympique", "Un instrument de musique", "Une ville de France", "Un prénom ringard",
+    "Un truc rond", "Un truc qui pique", "Un truc qui colle", "Un truc qui pue",
+    "Un truc qu’on fait sous la douche", "Un truc qu’on dit à un bébé", "Un métier dangereux", "Un métier en uniforme",
+    "Une garniture de pizza", "Un parfum de glace", "Une danse", "Une chanson de mariage",
+    "Un personnage de dessin animé", "Un personnage de jeu vidéo", "Un chanteur ou une chanteuse morte", "Une série télé",
+    "Un truc qu’on trouve à la plage", "Un truc qu’on emporte en randonnée", "Un truc dans un sac à main", "Un truc dans une boîte à gants",
+    "Un truc qu’on trouve chez mamie", "Un cadeau de Noël raté", "Une phobie", "Une insulte qui passe à la télé",
+    "Un surnom amoureux", "Une phrase de dragueur lourd", "Un mensonge qu’on met sur son CV", "Une bonne raison d’appeler la police",
+    "Une bêtise qu’on a tous faite enfant", "Un truc interdit dans l’avion", "Un truc qu’on achète en promo sans en avoir besoin", "Une application de téléphone",
+    "Un réseau social", "Un youtubeur ou une youtubeuse", "Une émission de téléréalité", "Un jeu de société",
+    "Une matière scolaire", "Une phrase de prof", "Une phrase de parent", "Une phrase qu’on entend en réunion",
+    "Un os ou un muscle", "Une partie du visage", "Un truc qu’on fait avec les pieds", "Un truc qu’on fait les yeux fermés",
+    "Un fruit exotique", "Une épice", "Une sauce", "Un plat du dimanche",
+    "Un truc qu’on mange avec les doigts", "Une boisson sans alcool", "Un bonbon de notre enfance", "Une marque de vêtements",
+    "Un vêtement d’hiver", "Une matière ou un tissu", "Une couleur bizarre", "Un truc qui brille",
+    "Un truc bruyant", "Un truc qui flotte", "Un truc plus grand qu’une voiture", "Un truc plus petit qu’un dé",
+    "Un truc qui coûte moins d’un euro", "Un truc qui coûte plus de mille euros", "Un pays d’Afrique", "Un pays en A",
+    "Une île", "Un fleuve ou une rivière", "Un monument célèbre", "Une station de métro ou de tram",
+    "Une langue parlée dans le monde", "Un personnage historique français", "Un président ou une présidente", "Un méchant de film",
+    "Un film français culte", "Une réplique de film", "Un acteur américain", "Une actrice française",
+    "Un groupe de rock", "Un rappeur ou une rappeuse", "Un tube de l’été", "Un truc qu’on dit au karaoké",
+    "Un animal marin", "Un animal qui vole", "Un animal qui fait peur", "Une race de chien",
+    "Un insecte", "Une fleur", "Un arbre", "Un truc qu’on trouve en forêt",
+    "Un truc du petit-déjeuner", "Un truc qu’on trouve dans une cuisine", "Un outil", "Un meuble",
+    "Un truc qui se branche", "Un truc qui se plie", "Un truc qui s’ouvre", "Une excuse pour ne pas aller au sport",
+    "Une excuse pour ne pas rappeler", "Une excuse pour quitter une soirée", "Un truc qu’on fait quand on s’ennuie", "Un truc qu’on fait en cachette",
+    "Un truc qu’on ne prête pas", "Une chose à ne pas dire à un premier rencard", "Une chose à ne pas dire à sa belle-mère", "Un lieu de rencard",
+    "Un lieu où l’on chuchote", "Un lieu où l’on fait la queue", "Un truc qu’on trouve dans un hôpital", "Un truc qu’on trouve dans une école",
+    "Une technique pour s’endormir", "Un truc qui rend heureux", "Un truc qui énerve au volant", "Une mauvaise habitude",
+    "Un superpouvoir inutile", "Un titre de film porno imaginaire", "Un nom de groupe de rock inventé", "Une expression avec un animal",
+    "Une expression avec une partie du corps", "Un mot anglais qu’on utilise en français", "Un mot de verlan", "Un juron de grand-père"
+  ],
+  "contient": [
+    "TRA", "CHE", "ION", "OUR", "PLA", "MAN", "TER", "GRA", "PRO", "CAR",
+    "BOU", "FLE", "VER", "SON", "TIL", "RON", "LAN", "DRE", "MIN", "PAR",
+    "COU", "TEN", "VOI", "NIE", "BRI", "ACH", "OUI", "ARD", "EUX", "INE",
+    "TOU", "LET", "MER", "SAL", "CON"
+  ],
+  "debut": [
+    "BA", "CHA", "DÉ", "MA", "PA", "RE", "SA", "TRI", "VO", "FA",
+    "GRO", "LI", "MOU", "PO", "BRA", "CRO", "PER", "TAR", "JU", "HA"
+  ],
+  "fin": [
+    "-ON", "-ETTE", "-AGE", "-EUR", "-INE", "-OIR", "-IER", "-OU", "-ARD", "-ANCE",
+    "-IQUE", "-ILLE", "-EAU", "-ISTE", "-ADE", "-TION", "-OCHE", "-UCHE", "-INGUE", "-ASSE"
+  ]
+}

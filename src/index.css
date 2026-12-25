@@ -1,0 +1,428 @@
+@import 'tailwindcss';
+
+/* Polices embarquées : l'application reste lisible sans réseau. */
+@font-face {
+  font-family: 'Bricolage';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Tilt Neon';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/tilt-neon/files/tilt-neon-latin-400-normal.woff2') format('woff2');
+}
+
+/* Typée, la couleur d'accent peut glisser d'un jeu à l'autre. */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff5d9e;
+}
+
+@theme {
+  --font-sans: 'Bricolage', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-neon: 'Tilt Neon', 'Bricolage', system-ui, sans-serif;
+
+  --color-night: #0b0a14;
+  --color-night-2: #151226;
+  --color-night-3: #211c38;
+  --color-ink: #f7f4ff;
+  --color-ink-2: #c0bad6;
+  --color-ink-3: #928bad;
+  --color-accent: var(--accent);
+  --color-good: #3ee6a0;
+  --color-warn: #ffb020;
+  --color-bad: #ff5d6c;
+  --color-paper: #fffdf6;
+
+  --animate-rise: rise 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  --animate-fade: fade 0.3s ease-out both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-shake: shake 0.5s ease-in-out both;
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-flicker: flicker 1.1s linear both;
+  --animate-spin-slow: spin 9s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes shake {
+    20% {
+      transform: translateX(-9px) rotate(-1deg);
+    }
+    40% {
+      transform: translateX(8px) rotate(1deg);
+    }
+    60% {
+      transform: translateX(-6px);
+    }
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  /* Allumage d'un tube néon. */
+  @keyframes flicker {
+    0%,
+    18%,
+    22%,
+    38%,
+    41%,
+    58% {
+      opacity: 0.18;
+    }
+    20%,
+    24%,
+    40%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-night);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    position: fixed;
+    inset: 0;
+    background: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.4;
+    letter-spacing: 0.008em;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
+    /* Coupe le zoom au double appui, y compris là où iOS ignore user-scalable. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Sous 16 px, iOS zoome sur le champ au moment de la saisie. */
+  input,
+  textarea {
+    font-size: max(16px, 1em);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  button,
+  a,
+  label {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--accent) 60%, white);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Lueur d'ambiance, teintée par le jeu en cours. */
+.backdrop {
+  transition: --accent 0.7s ease;
+  background:
+    radial-gradient(
+      130% 58% at 50% -12%,
+      color-mix(in oklab, var(--accent) 34%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      90% 46% at 108% 104%,
+      color-mix(in oklab, var(--accent) 15%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(80% 40% at -12% 78%, rgb(74 92 255 / 0.1), transparent 70%),
+    var(--color-night);
+}
+
+@utility glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.045));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Bouton plein : la teinte vient de --fill. */
+@utility btn-fill {
+  color: var(--color-night);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--fill) 78%, white), var(--fill) 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 10px 26px -14px var(--fill);
+
+  /* Éteint, il reste lisible : son texte dit souvent ce qu'il manque. */
+  &:disabled {
+    color: var(--color-ink-2);
+    background: color-mix(in oklab, var(--fill) 20%, var(--color-night-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fill) 34%, transparent);
+  }
+}
+
+@utility neon {
+  font-family: var(--font-neon);
+  color: color-mix(in oklab, var(--accent) 22%, white);
+  text-shadow:
+    0 0 0.05em rgb(255 255 255 / 0.7),
+    0 0 0.22em color-mix(in oklab, var(--accent) 90%, transparent),
+    0 0 0.6em color-mix(in oklab, var(--accent) 60%, transparent),
+    0 0 1.3em color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 10px);
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+}
+
+@utility px-safe {
+  padding-left: max(env(safe-area-inset-left), 18px);
+  padding-right: max(env(safe-area-inset-right), 18px);
+}
+
+/* Le contenu s'efface avant le pied de page au lieu d'être tranché net. */
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, black calc(100% - 22px), transparent);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Carte à retourner. */
+.flip {
+  perspective: 1200px;
+}
+
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.flip-inner[data-open='true'] {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Les minuteurs restent animés : ils portent une information. */
+  *:not(.timer-bar, .timer-ring),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Jauges des minuteurs. */
+.timer-bar {
+  animation: timer-bar linear both;
+}
+
+.timer-ring {
+  animation: timer-ring linear both;
+}
+
+@keyframes timer-bar {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes timer-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: var(--turn);
+  }
+}
+
+/* Explosion de la bombe. */
+.blast-flash {
+  animation: blast-flash 0.55s ease-out both;
+}
+
+.blast-wave {
+  background: radial-gradient(
+    circle,
+    rgb(255 244 194 / 0.95) 0 8%,
+    rgb(255 159 28 / 0.85) 20%,
+    rgb(229 56 59 / 0.5) 38%,
+    transparent 58%
+  );
+  animation: blast-wave 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+
+@keyframes blast-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes blast-wave {
+  from {
+    transform: translate(-50%, -50%) scale(0.02);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.vote-bar {
+  animation: vote-bar 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes vote-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Bombe : battement, tremblement, étincelle. */
+.bomb-beat {
+  animation: bomb-beat var(--beat, 1s) ease-in-out infinite;
+}
+
+.bomb-shake {
+  transform-origin: 50% 60%;
+  animation: bomb-shake 0.12s linear infinite;
+}
+
+.bomb-heat {
+  opacity: calc(var(--heat, 0) * 0.95);
+  transition: opacity 0.5s;
+}
+
+.bomb-spark {
+  animation: bomb-spark 0.3s linear infinite;
+}
+
+@keyframes bomb-beat {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes bomb-shake {
+  25% {
+    transform: translate(-2px, 1px) rotate(-1.2deg);
+  }
+  75% {
+    transform: translate(2px, -1px) rotate(1.2deg);
+  }
+}
+
+@keyframes bomb-spark {
+  0% {
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(20deg);
+  }
+  100% {
+    transform: scale(0.85) rotate(45deg);
+  }
+}
+
+/* Réaction qui s'envole. */
+.reaction {
+  animation: reaction 2.3s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+
+@keyframes reaction {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-20px) scale(1.15) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-38vh) scale(1) rotate(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-58vh) scale(0.95) rotate(-4deg);
+  }
+}

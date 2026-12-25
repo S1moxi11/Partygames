@@ -1,0 +1,142 @@
+[
+  {
+    "id": "miam",
+    "nom": "Bouffe et boissons",
+    "paires": [
+      ["Bière", "Cidre"], ["Pizza", "Quiche"], ["Raclette", "Fondue"], ["Croissant", "Pain au chocolat"],
+      ["Kebab", "Tacos"], ["Sushi", "Huître"], ["Pâte à tartiner", "Beurre de cacahuète"], ["Ketchup", "Mayonnaise"],
+      ["Mojito", "Sangria"], ["Champagne", "Prosecco"], ["Vin rouge", "Jus de raisin"], ["Café", "Thé"],
+      ["Crêpe", "Gaufre"], ["Frites", "Chips"], ["Glace", "Yaourt"], ["Camembert", "Roquefort"],
+      ["Burger", "Hot-dog"], ["Pastis", "Rhum"], ["Soupe", "Smoothie"], ["Omelette", "Crêpe salée"],
+      ["Miel", "Confiture"], ["Banane", "Concombre"], ["Ail", "Oignon"], ["Pop-corn", "Cacahuètes"],
+      ["Cookie", "Brownie"], ["Couscous", "Paella"], ["Macaron", "Éclair au chocolat"], ["Barbecue", "Pique-nique"],
+      ["Tequila", "Vodka"], ["Pâtes", "Riz"], ["Lasagnes", "Hachis parmentier"], ["Brunch", "Goûter"],
+      ["Foie gras", "Pâté"], ["Chewing-gum", "Caramel"], ["Baguette", "Pain de mie"], ["Saucisson", "Chorizo"],
+      ["Cornichon", "Olive"], ["Pastèque", "Melon"], ["Piment", "Moutarde"], ["Galette des Rois", "Bûche de Noël"],
+      ["Cantine", "Cafétéria"], ["Œuf à la coque", "Kiwi"]
+    ]
+  },
+  {
+    "id": "soiree",
+    "nom": "Soirées et sorties",
+    "paires": [
+      ["Boîte de nuit", "Festival"], ["Karaoké", "Blind test"], ["Gueule de bois", "Décalage horaire"], ["Apéro", "Pot de départ"],
+      ["DJ", "Chef d’orchestre"], ["Cocktail", "Shooter"], ["Videur", "Garde du corps"], ["Anniversaire", "Mariage"],
+      ["Poker", "Belote"], ["Billard", "Fléchettes"], ["Déguisement", "Uniforme"], ["Feu d’artifice", "Éclair"],
+      ["Bar", "Bistrot"], ["Slow", "Salsa"], ["Playlist", "Radio"], ["Piscine", "Jacuzzi"],
+      ["Photomaton", "Selfie"], ["Talons hauts", "Baskets"], ["Taxi", "Limousine"], ["Boule à facettes", "Guirlande"],
+      ["Confettis", "Paillettes"], ["Nouvel An", "14 Juillet"], ["Escape game", "Chasse au trésor"], ["Crémaillère", "Déménagement"],
+      ["Concert", "Répétition"], ["Chenille", "Macarena"], ["Discours", "Sermon"], ["Kebab de 4 h du matin", "Petit-déjeuner"],
+      ["Vestiaire", "Placard"], ["Tournée générale", "Pourboire"]
+    ]
+  },
+  {
+    "id": "quotidien",
+    "nom": "Vie quotidienne",
+    "paires": [
+      ["Canapé", "Lit"], ["Douche", "Bain"], ["Brosse à dents", "Peigne"], ["Parapluie", "Parasol"],
+      ["Aspirateur", "Balai"], ["Réveil", "Minuteur"], ["Lunettes", "Jumelles"], ["Valise", "Sac à dos"],
+      ["Stylo", "Pinceau"], ["Oreiller", "Doudou"], ["Chaussettes", "Gants"], ["Frigo", "Placard"],
+      ["Four", "Micro-ondes"], ["Shampoing", "Gel douche"], ["Miroir", "Fenêtre"], ["Escalier", "Échelle"],
+      ["Clé", "Mot de passe"], ["Montre", "Bracelet"], ["Bougie", "Lampe de poche"], ["Serviette", "Peignoir"],
+      ["Couteau", "Ciseaux"], ["Télécommande", "Manette"], ["Rideau", "Store"], ["Poubelle", "Compost"],
+      ["Ceinture", "Bretelles"], ["Lave-linge", "Lave-vaisselle"], ["Papier toilette", "Mouchoir"], ["Tongs", "Sandales"],
+      ["Écharpe", "Cravate"], ["Jean", "Jogging"], ["Slip", "Maillot de bain"], ["Moustache", "Barbe"],
+      ["Perruque", "Bonnet"], ["Tatouage", "Piercing"], ["Scotch", "Colle"], ["Marteau", "Tournevis"],
+      ["Couette", "Plaid"], ["Casque audio", "Bouchons d’oreilles"], ["Trousse", "Portefeuille"], ["Loyer", "Impôts"]
+    ]
+  },
+  {
+    "id": "web",
+    "nom": "Applis et écrans",
+    "paires": [
+      ["Tinder", "LinkedIn"], ["Instagram", "Snapchat"], ["TikTok", "YouTube"], ["WhatsApp", "Pigeon voyageur"],
+      ["Netflix", "Cinéma"], ["Google", "Wikipédia"], ["Spotify", "Juke-box"], ["Airbnb", "Hôtel"],
+      ["Leboncoin", "Vinted"], ["E-mail", "Carte postale"], ["Emoji", "GIF"], ["Code secret", "Empreinte digitale"],
+      ["Podcast", "Livre audio"], ["Influenceur", "Mannequin"], ["Story", "Journal intime"], ["Siri", "GPS"],
+      ["Wi-Fi", "Bluetooth"], ["Covoiturage", "Auto-stop"], ["Visioconférence", "Appel vidéo"], ["Spam", "Prospectus"],
+      ["Hashtag", "Slogan"], ["Livraison de repas", "Drive"], ["Drone", "Hélicoptère"], ["Robot", "Intelligence artificielle"],
+      ["Chargeur", "Rallonge"], ["Capture d’écran", "Photocopie"], ["Fake news", "Rumeur"], ["Tuto", "Mode d’emploi"]
+    ]
+  },
+  {
+    "id": "pop",
+    "nom": "Pop culture",
+    "paires": [
+      ["Harry Potter", "Merlin l’Enchanteur"], ["Batman", "Zorro"], ["Star Wars", "Star Trek"], ["Titanic", "Avatar"],
+      ["Astérix", "Lucky Luke"], ["Tintin", "Sherlock Holmes"], ["James Bond", "OSS 117"], ["Dracula", "Frankenstein"],
+      ["Koh-Lanta", "Fort Boyard"], ["The Voice", "Star Academy"], ["Johnny Hallyday", "Elvis Presley"], ["Beyoncé", "Rihanna"],
+      ["Zidane", "Mbappé"], ["Mario", "Sonic"], ["Shrek", "Hulk"], ["Barbie", "Princesse Disney"],
+      ["Arsène Lupin", "Robin des Bois"], ["Spider-Man", "Tarzan"], ["Blanche-Neige", "Cendrillon"], ["Le Roi lion", "Bambi"],
+      ["Game of Thrones", "Kaamelott"], ["Friends", "How I Met Your Mother"], ["Jack Sparrow", "Capitaine Crochet"], ["Père Noël", "Saint Nicolas"],
+      ["Daft Punk", "David Guetta"], ["Louis de Funès", "Coluche"], ["Napoléon", "Jules César"], ["La Joconde", "La Vénus de Milo"],
+      ["Monopoly", "La Bonne Paye"], ["Pokémon", "Tamagotchi"], ["Scrabble", "Mots croisés"], ["King Kong", "Godzilla"],
+      ["Les Schtroumpfs", "Les Minions"], ["Top Chef", "Cauchemar en cuisine"], ["Jurassic Park", "Les Dents de la mer"], ["Bob l’éponge", "Pac-Man"]
+    ]
+  },
+  {
+    "id": "nature",
+    "nom": "Animaux et nature",
+    "paires": [
+      ["Chat", "Lapin"], ["Loup", "Renard"], ["Dauphin", "Requin"], ["Pigeon", "Mouette"],
+      ["Abeille", "Guêpe"], ["Crocodile", "Dinosaure"], ["Lion", "Tigre"], ["Cheval", "Âne"],
+      ["Poule", "Canard"], ["Moustique", "Mouche"], ["Hamster", "Souris"], ["Panda", "Koala"],
+      ["Serpent", "Ver de terre"], ["Grenouille", "Sauterelle"], ["Escargot", "Tortue"], ["Chameau", "Lama"],
+      ["Girafe", "Autruche"], ["Pingouin", "Phoque"], ["Araignée", "Scorpion"], ["Perroquet", "Paon"],
+      ["Papillon", "Libellule"], ["Licorne", "Dragon"], ["Volcan", "Geyser"], ["Orage", "Tempête"],
+      ["Soleil", "Lune"], ["Neige", "Sable"], ["Homard", "Crabe"], ["Cactus", "Hérisson"],
+      ["Forêt", "Jungle"], ["Rose", "Tulipe"]
+    ]
+  },
+  {
+    "id": "lieux",
+    "nom": "Lieux et voyages",
+    "paires": [
+      ["Avion", "Train"], ["Plage", "Piscine municipale"], ["Montagne", "Campagne"], ["Paris", "Londres"],
+      ["Marseille", "Naples"], ["Bretagne", "Normandie"], ["Corse", "Sicile"], ["Camping", "Auberge de jeunesse"],
+      ["Musée", "Bibliothèque"], ["Hôpital", "Pharmacie"], ["Prison", "Internat"], ["Supermarché", "Marché"],
+      ["Métro", "Bus"], ["Église", "Mairie"], ["Tour Eiffel", "Statue de la Liberté"], ["Disneyland", "Parc Astérix"],
+      ["Désert", "Banquise"], ["Château", "Manoir hanté"], ["Vélo", "Trottinette"], ["Aéroport", "Gare"],
+      ["Zoo", "Cirque"], ["Cimetière", "Parc"], ["Salle de sport", "Kiné"], ["Magasin de meubles", "Labyrinthe"],
+      ["Croisière", "Pédalo"], ["Las Vegas", "Monaco"], ["Ascenseur", "Téléphérique"], ["Toilettes", "Cabine d’essayage"],
+      ["Fusée", "Montgolfière"], ["Péage", "Douane"]
+    ]
+  },
+  {
+    "id": "gens",
+    "nom": "Métiers et gens",
+    "paires": [
+      ["Médecin", "Vétérinaire"], ["Professeur", "Moniteur d’auto-école"], ["Pompier", "Policier"], ["Boulanger", "Fromager"],
+      ["Coiffeur", "Tondeur de moutons"], ["Dentiste", "Chirurgien"], ["Avocat", "Juge"], ["Plombier", "Électricien"],
+      ["Serveur", "Barman"], ["Astronaute", "Plongeur"], ["Clown", "Magicien"], ["Banquier", "Comptable"],
+      ["Belle-mère", "Patronne"], ["Voisin", "Colocataire"], ["Baby-sitter", "Grand-mère"], ["Jumeau", "Sosie"],
+      ["Vampire", "Zombie"], ["Fantôme", "Ange gardien"], ["Détective", "Espion"], ["Président", "Roi"],
+      ["Stagiaire", "Nouveau de la classe"], ["Touriste", "Randonneur"], ["Pirate", "Cambrioleur"], ["Facteur", "Livreur"],
+      ["Psychologue", "Voyante"], ["Arbitre", "Entraîneur"], ["Acteur", "Menteur"], ["Bébé", "Chiot"]
+    ]
+  },
+  {
+    "id": "loisirs",
+    "nom": "Sports et loisirs",
+    "paires": [
+      ["Football", "Rugby"], ["Tennis", "Ping-pong"], ["Ski", "Snowboard"], ["Yoga", "Sieste"],
+      ["Marathon", "Randonnée"], ["Pétanque", "Bowling"], ["Boxe", "Judo"], ["Surf", "Skateboard"],
+      ["Golf", "Minigolf"], ["Échecs", "Dames"], ["Guitare", "Violon"], ["Piano", "Accordéon"],
+      ["Jeu vidéo", "Jeu de société"], ["Tricot", "Couture"], ["Pêche", "Chasse"], ["Loto", "Casino"],
+      ["Parachute", "Saut à l’élastique"], ["Tour de France", "Formule 1"], ["Médaille", "Trophée"], ["Trampoline", "Château gonflable"],
+      ["Puzzle", "Meuble à monter"], ["Aquagym", "Zumba"], ["Batterie", "Casseroles"], ["Colonie de vacances", "Service militaire"]
+    ]
+  },
+  {
+    "id": "piquant",
+    "nom": "Piquant",
+    "paires": [
+      ["Bisou", "Câlin"], ["Rencard", "Entretien d’embauche"], ["Ex", "Fantôme"], ["Rupture", "Démission"],
+      ["Mensonge", "Secret"], ["Strip-tease", "Défilé de mode"], ["Massage", "Chatouilles"], ["Naturisme", "Bronzage"],
+      ["Préservatif", "Ballon de baudruche"], ["Lingerie", "Déguisement"], ["Rot", "Hoquet"], ["Pet", "Courant d’air"],
+      ["Ronflement", "Ronronnement"], ["Suçon", "Bleu"], ["Strip-poker", "Action ou vérité"], ["Coup de foudre", "Coup de soleil"],
+      ["Kamasutra", "Yoga"], ["Talons aiguilles", "Échasses"], ["Nuit blanche", "Nuit de noces"], ["Crush", "Célébrité"],
+      ["Jalousie", "Allergie"], ["Drague", "Démarchage téléphonique"], ["Premier baiser", "Première cigarette"], ["Friendzone", "Salle d’attente"]
+    ]
+  }
+]
