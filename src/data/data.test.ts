@@ -103,11 +103,15 @@ describe('bases de données', () => {
       expect([1, 2]).toContain(holes)
       for (const { texte: card } of blancManger.blanches) {
         const pieces = fillBlanks(blue, Array<string>(holes).fill(card))
-        expect(pieces.filter(({ blank }) => blank !== null)).toHaveLength(holes)
+        // 78 000 paires : un `expect` par paire prendrait l'essentiel du temps.
+        const fail = (why: string) => {
+          throw new Error(`${why} : « ${pieces.map((p) => p.text).join('')} »`)
+        }
+        if (pieces.filter(({ blank }) => blank !== null).length !== holes) fail('trous mal remplis')
         pieces.forEach(({ text, blank }, i) => {
           // Seule la jonction compte : quelques lettres de part et d'autre.
           const joint = blank === null ? '' : pieces[i - 1]!.text.slice(-6) + text.slice(0, 5)
-          if (clash.test(joint)) throw new Error(`« ${pieces.map((p) => p.text).join('')} »`)
+          if (clash.test(joint)) fail('faute de liaison')
         })
       }
     }
