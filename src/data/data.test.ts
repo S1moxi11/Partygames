@@ -5,6 +5,7 @@ import fauxArtiste from './faux-artiste.json'
 import gages from './gages.json'
 import insight from './insight.json'
 import loupGarou from './loup-garou.json'
+import meme from './meme.json'
 import petitBac from './petit-bac.json'
 import quiPourrait from './qui-pourrait.json'
 import telephone from './telephone-dessine.json'
@@ -25,6 +26,8 @@ const lists: Record<string, string[]> = {
   'telephone-dessine (hot)': phrases('hot'),
   'petit-bac': petitBac.categories,
   insight: insight.map(({ texte }) => texte),
+  'meme (thèmes)': meme.themes,
+  'meme (idées)': [...meme.situations, ...meme.etiquettes, ...meme.repliques],
   'loup-garou': [
     ...loupGarou.reves,
     ...loupGarou.relances,

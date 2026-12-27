@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
@@ -74,25 +74,39 @@ interface WriteBoxProps {
   label: string
   /** Lignes visibles. */
   rows?: number
+  /** Saisie en plusieurs étapes : la touche Entrée mène à la suivante. */
+  onNext?: (() => void) | undefined
+  ref?: Ref<HTMLTextAreaElement>
 }
 
 /** Grand champ pour une phrase : la touche Entrée range le clavier. */
-export function WriteBox({ value, onChange, maxLength, placeholder, label, rows = 3 }: WriteBoxProps) {
+export function WriteBox({
+  value,
+  onChange,
+  maxLength,
+  placeholder,
+  label,
+  rows = 3,
+  onNext,
+  ref,
+}: WriteBoxProps) {
   return (
     <textarea
+      ref={ref}
       value={value}
       maxLength={maxLength}
       rows={rows}
       placeholder={placeholder}
       aria-label={label}
       autoCapitalize="sentences"
-      enterKeyHint="done"
+      enterKeyHint={onNext ? 'next' : 'done'}
       className="w-full resize-none rounded-3xl border border-white/20 bg-black/35 px-5 py-4 text-[1.35rem] leading-snug font-bold placeholder:font-medium placeholder:text-ink-3 focus:border-accent focus:outline-none"
       onChange={(event) => onChange(event.target.value.replace(/\n/g, ' '))}
       onKeyDown={(event) => {
         if (event.key !== 'Enter') return
         event.preventDefault()
-        event.currentTarget.blur()
+        if (onNext) onNext()
+        else event.currentTarget.blur()
       }}
     />
   )

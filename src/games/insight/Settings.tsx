@@ -20,7 +20,7 @@ export function Settings({ config, onChange, players, mode }: SettingsProps<Insi
           label="Épreuves"
           hint={
             mode === 'local'
-              ? 'Pour « Qui a écrit ça ? », le téléphone passe dans toutes les mains'
+              ? 'Pour « Qui a écrit ça ? », le téléphone passe dans toutes les mains'
               : 'Elles alternent d’une question à l’autre'
           }
           options={formats.map(({ id, nom }) => ({ value: id, label: nom }))}

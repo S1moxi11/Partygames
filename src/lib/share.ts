@@ -5,6 +5,29 @@ export function inviteLink(code: string): string {
   return `${location.origin}${import.meta.env.BASE_URL}#/rejoindre/${code}`
 }
 
+const cancelled = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
+
+/**
+ * Enregistre une image. Sur téléphone, la feuille de partage mène à la
+ * photothèque ; ailleurs, un simple téléchargement suffit.
+ */
+export async function saveImage(file: File): Promise<void> {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+      return
+    } catch (error) {
+      if (cancelled(error)) return
+    }
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+  toast('Image enregistrée')
+}
+
 export async function shareInvite(code: string): Promise<void> {
   const url = inviteLink(code)
   if (typeof navigator.share === 'function') {
@@ -17,7 +40,7 @@ export async function shareInvite(code: string): Promise<void> {
       return
     } catch (error) {
       // Feuille de partage refermée : ce n'est pas une erreur.
-      if (error instanceof DOMException && error.name === 'AbortError') return
+      if (cancelled(error)) return
     }
   }
   try {

@@ -20,6 +20,7 @@ export const GAME_IDS = [
   'loup-garou',
   'bataille-navale',
   'insight',
+  'meme',
 ] as const
 
 export type GameId = (typeof GAME_IDS)[number]

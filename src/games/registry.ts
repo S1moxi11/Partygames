@@ -299,6 +299,35 @@ export const GAMES: Record<GameId, GameInfo> = {
     ],
     load: () => import('./insight').then((m) => m.default),
   },
+  meme: {
+    id: 'meme',
+    name: 'Make It Meme',
+    tagline: 'Une image, une légende, aucune dignité.',
+    accent: '#ffe94d',
+    modes: ['local', 'online'],
+    min: 3,
+    max: 12,
+    duration: '15 min',
+    rules: [
+      {
+        title: 'Une image pour tous',
+        text: 'À chaque manche, tout le monde reçoit le même modèle de mème, parfois avec un thème imposé.',
+      },
+      {
+        title: 'Écris ta légende',
+        text: 'Touche une zone de l’image et remplis-la. Rien ne vient ? L’ampoule te souffle une idée.',
+      },
+      {
+        title: 'Vote sans pitié',
+        text: 'Les mèmes défilent un par un, sans nom. Génial vaut 2 points, Bof en vaut 1, Nul n’en vaut aucun. Tu ne votes jamais pour le tien.',
+      },
+      {
+        title: 'Monte sur le podium',
+        text: 'Les auteurs se dévoilent à la fin de la manche. Garde tes chefs-d’œuvre en image avant de partir.',
+      },
+    ],
+    load: () => import('./meme').then((m) => m.default),
+  },
 }
 
 export const GAME_LIST: GameInfo[] = GAME_IDS.map((id) => GAMES[id])
