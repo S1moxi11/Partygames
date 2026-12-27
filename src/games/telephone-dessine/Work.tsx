@@ -112,7 +112,7 @@ function Write(props: Props) {
       {art && (
         <DrawingView
           drawing={art}
-          className="mx-auto mb-4 max-w-[max(8rem,min(42vh,calc(var(--app-h,100dvh)-21rem)))]"
+          className="mx-auto mb-4 max-w-[max(8rem,min(42vh,calc(var(--app-h)-21rem)))]"
           label="Dessin à décrire"
         />
       )}
@@ -201,7 +201,7 @@ function Draw(props: Props) {
         color={brush.color}
         width={brush.width}
         enabled
-        className="mx-auto max-w-[max(16rem,calc(var(--app-h,100dvh)-27.5rem))]"
+        className="mx-auto max-w-[max(16rem,calc(var(--app-h)-27.5rem))]"
         onLive={(stroke) => (gesture.current = stroke)}
         onStroke={(stroke) => {
           gesture.current = null

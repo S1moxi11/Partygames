@@ -9,7 +9,8 @@ interface InstallStore {
   installed: boolean
 }
 
-function isStandalone(): boolean {
+/** Lancée depuis l'écran d'accueil, sans barre de navigateur. */
+export function isStandalone(): boolean {
   const { standalone } = navigator as Navigator & { standalone?: boolean }
   return standalone === true || matchMedia('(display-mode: standalone)').matches
 }

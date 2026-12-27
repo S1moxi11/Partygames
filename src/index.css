@@ -105,10 +105,29 @@
   }
 }
 
+/*
+ * Hauteur de l'application. `dvh` suit la barre d'outils du navigateur ; `vh`
+ * sert de repli. viewport.ts corrige ces valeurs quand un iPhone se trompe.
+ */
+:root {
+  --app-h: 100vh;
+  --app-y: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-h: 100dvh;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
+    /* Peint aussi ce que l'application ne couvre pas : sous la barre de Safari, par exemple. */
     background: var(--color-night);
+    overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -172,7 +191,10 @@
   }
 }
 
-/* Lueur d'ambiance, teintée par le jeu en cours. */
+/*
+ * Lueur d'ambiance, teintée par le jeu en cours. Elle s'éteint avant le bord
+ * bas : le fond y rejoint exactement celui de la page, sans raccord visible.
+ */
 .backdrop {
   transition: --accent 0.7s ease;
   background:
@@ -182,11 +204,11 @@
       transparent 68%
     ),
     radial-gradient(
-      90% 46% at 108% 104%,
-      color-mix(in oklab, var(--accent) 15%, transparent),
-      transparent 70%
+      85% 30% at 112% 70%,
+      color-mix(in oklab, var(--accent) 16%, transparent),
+      transparent 96%
     ),
-    radial-gradient(80% 40% at -12% 78%, rgb(74 92 255 / 0.1), transparent 70%),
+    radial-gradient(75% 30% at -14% 62%, rgb(74 92 255 / 0.11), transparent 96%),
     var(--color-night);
 }
 
@@ -225,11 +247,11 @@
 }
 
 @utility pt-safe {
-  padding-top: max(env(safe-area-inset-top), 10px);
+  padding-top: max(var(--safe-top), 10px);
 }
 
 @utility pb-safe {
-  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+  padding-bottom: max(var(--safe-bottom), 16px);
 }
 
 @utility px-safe {
