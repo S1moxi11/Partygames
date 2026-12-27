@@ -175,7 +175,7 @@ function Write({ view, me, mode, host, now, send }: Props) {
           aria-label={`Écrire : ${item.nom}`}
           aria-pressed={i === active}
           className={cx(
-            'absolute grid place-items-center overflow-hidden rounded-xl border-2 px-1 text-center text-[0.8125rem] leading-tight font-bold transition-colors',
+            'absolute grid place-items-center overflow-hidden rounded-xl border-2 px-1 text-center text-[0.8125rem] leading-tight font-bold transition-colors vast:text-lg',
             i === active ? 'border-accent' : 'border-transparent',
             empty[i] && !item.defaut && 'bg-black/50 text-white',
             empty[i] && !item.defaut && i !== active && 'border-dashed border-white/60',

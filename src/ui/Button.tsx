@@ -32,7 +32,7 @@ interface Look {
 
 function look({ tone = 'accent', size = 'md', block = true }: Look, className?: string): string {
   return cx(
-    'inline-flex items-center justify-center gap-2.5 text-center leading-tight [&>svg]:shrink-0',
+    'inline-flex items-center justify-center gap-2.5 py-1.5 text-center leading-tight [&>svg]:shrink-0',
     'transition-[transform,opacity] duration-100 active:scale-[0.97] disabled:active:scale-100',
     (tone === 'glass' || tone === 'ghost') && 'disabled:opacity-40',
     TONES[tone],
