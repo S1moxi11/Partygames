@@ -49,7 +49,7 @@ export default defineConfig(({ command, isPreview }) => {
           name: 'PartyGames, jeux de soirée',
           short_name: 'PartyGames',
           description:
-            'Huit jeux de soirée en français, sur un seul téléphone ou chacun le sien. Sans compte, sans serveur.',
+            'Douze jeux de soirée en français, sur un seul téléphone ou chacun le sien. Sans compte, sans serveur.',
           lang: 'fr',
           dir: 'ltr',
           start_url: base,

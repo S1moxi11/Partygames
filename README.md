@@ -1,8 +1,8 @@
 # PartyGames
 
-Huit jeux de soirée en français, dans une application web à installer sur l’écran d’accueil d’un iPhone ou d’un Android. Sans App Store, sans compte, sans serveur à gérer.
+Douze jeux de soirée en français, dans une application web à installer sur l’écran d’accueil d’un iPhone ou d’un Android. Sans App Store, sans compte, sans serveur à gérer.
 
-**Jouer : <https://s1moxi11.github.io/Partygames/>** (en ligne dès le premier déploiement, voir plus bas)
+**Jouer : <https://s1moxi11.github.io/Partygames/>**
 
 - **1 téléphone** : l’appareil passe de main en main. Un écran « Passe le téléphone à… » protège chaque secret. Fonctionne sans Internet.
 - **Multi-téléphones** : une personne ouvre un salon, les autres entrent avec un code à 4 lettres ou un QR code. Un pseudo suffit.
@@ -13,14 +13,37 @@ Huit jeux de soirée en français, dans une application web à installer sur l�
 | --- | --- | --- | --- | --- |
 | **Undercover** | 1 tel, multi-tel | 3 à 16 | 15 min | 312 paires de mots, 10 thèmes |
 | **La Bombe** | 1 tel, multi-tel | 2 à 16 | 10 min | 136 catégories, 75 syllabes, 88 gages |
-| **Le Faux Artiste** | 1 tel, multi-tel | 3 à 16 | 10 min | 168 sujets à dessiner |
+| **Le Faux Artiste** | 1 tel, multi-tel | 3 à 16 | 10 min | 186 sujets à dessiner, dont 18 « Hot 18+ » |
 | **Time’s Up Express** | 1 tel, 2 à 4 équipes | 4 à 16 | 25 min | 375 cartes |
 | **Qui pourrait…** | 1 tel, multi-tel | 3 à 16 | 15 min | 217 questions, de Soft à Trash |
-| **Téléphone Dessiné** | 1 tel, multi-tel | 3 à 12 | 15 min | 132 phrases absurdes |
+| **Téléphone Dessiné** | 1 tel, multi-tel | 3 à 12 | 15 min | 132 phrases absurdes, 108 « Hot 18+ » |
 | **Le Petit Bac** | 1 tel, multi-tel | 2 à 12 | 15 min | 94 catégories |
 | **Loup-Garou Express** | 1 tel, multi-tel | 3 à 12 | 10 min | 6 rôles, une seule nuit |
+| **Bataille Navale** | 1 tel, multi-tel | 2 à 8 | 10 min | Une mer commune, salves, radar, tempête |
+| **Insight** | 1 tel, multi-tel | 2 à 12 | 15 min | 185 questions : Chill, Fun, Profond, Soirée |
+| **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 24 images dessinées, 94 thèmes, 265 idées de légendes |
+| **Blanc-Manger Coco** | 1 tel, multi-tel | 3 à 12 | 25 min | 174 cartes bleues, 448 blanches |
 
 Les cartes déjà vues sont mises de côté d’une soirée à l’autre, jusqu’à ce que le paquet soit épuisé.
+
+Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des autres joueurs pour changer un verdict.
+
+### Les quatre derniers arrivés
+
+- **Bataille Navale.** Toutes les flottes se cachent sur la même grille, de 8 × 8 à 14 × 14. On tire chacun son tour ou en salve, tous ensemble. Coulé, tu passes spectateur et tu vois toute la mer. Sur un seul téléphone : duel, tournoi ou arène.
+- **Insight.** Quatre épreuves pour vérifier que vous vous connaissez : retrouver qui a écrit quoi, deviner la réponse de quelqu’un, faire son portrait, désigner « qui d’entre nous ».
+- **Make It Meme.** Tout le monde légende la même image, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et enregistrement en image.
+- **Blanc-Manger Coco.** Le Maître lit une phrase à trou, les autres la complètent avec une carte de leur main, et il couronne la plus drôle sans savoir de qui elle vient.
+
+### Un selfie par joueur
+
+À la création du profil, l’application ouvre la caméra avant pour tirer le portrait de chacun. Sans caméra, ou si quelqu’un préfère s’en passer, une photo importée ou un avatar font l’affaire.
+
+Le portrait est réduit à 192 pixels de côté, 6 à 8 Ko. Il reste dans le téléphone et ne part que vers ceux du salon, une seule fois chacun. Les autres téléphones l’oublient en fermant l’application.
+
+### Ambiance « Hot 18+ »
+
+Téléphone Dessiné, Le Faux Artiste et Blanc-Manger Coco ont un paquet coquin, à activer dans les réglages de la partie. Il est éteint au départ. Dans Blanc-Manger Coco, les cartes qui parlent de famille, d’enfance ou d’animaux quittent le jeu dès qu’il est allumé.
 
 ## Lancer en local
 
@@ -74,7 +97,7 @@ src/
 ├── canvas/    Dessin au doigt, traits partagés en direct, relecture animée
 ├── ui/        Boutons, cartes secrètes, votes, minuteurs, confettis
 ├── pages/     Accueil, joueurs, réglages, salon, partie
-└── lib/       Sons synthétisés, vibrations, partage, installation
+└── lib/       Sons synthétisés, vibrations, portraits, partage, installation
 ```
 
 Un moteur de jeu est une suite de fonctions pures : `create`, `reduce`, `tick`, `view`. Il ignore tout de React et du réseau, et le même code tourne sur un seul téléphone ou chez l’hôte d’un salon. L’écran ne reçoit que la `view` de son joueur, où les secrets des autres ont déjà été retirés.
@@ -97,7 +120,8 @@ sequenceDiagram
 
 - **L’hôte fait autorité.** Le téléphone qui ouvre le salon fait tourner la partie, valide les actions et envoie à chacun sa propre vue. Un invité qui fouille dans son navigateur n’y trouve aucun secret des autres.
 - **Aucun serveur à configurer.** Le serveur public de PeerJS présente les téléphones l’un à l’autre. Les données de jeu passent ensuite directement entre eux, ou par un relais si le réseau bloque le direct.
-- **Peu de données.** Après un premier état complet, seules les différences circulent. Les traits de dessin en cours passent par un canal éphémère.
+- **Peu de données.** Après un premier état complet, seules les différences circulent. Les traits de dessin en cours passent par un canal éphémère. Un mème voyage sous forme de texte : chaque téléphone redessine l’image.
+- **Des photos à part.** Le salon ne transporte que l’empreinte de chaque portrait. Un téléphone réclame ceux qui lui manquent, une seule fois.
 - **Même chrono pour tous.** Chaque invité mesure son décalage avec l’horloge de l’hôte.
 
 ### Coupures et reconnexion
@@ -125,6 +149,18 @@ Pour utiliser ton propre serveur de mise en relation, copie `.env.example` en `.
 ## Ajouter du contenu
 
 Les mots, questions et cartes sont dans `src/data/*.json`. Complète les listes, puis lance `npm test` : les tests signalent les doublons et les entrées mal formées.
+
+Trois bases rangent leurs textes dans un champ `ambiance` :
+
+| Fichier | Valeurs |
+| --- | --- |
+| `telephone-dessine.json` | `fun`, `hot` |
+| `blanc-manger.json` | `fun`, `hot`, `sage` (écarté dès que le 18+ est actif) |
+| `insight.json` | `chill`, `fun`, `profond`, `soiree` |
+
+Dans `blanc-manger.json`, un trou s’écrit `___` et une carte blanche commence par son article, en minuscules. L’application fait les accords : « de » suivi de « le silence » devient « du silence ».
+
+Les images de Make It Meme sont des composants SVG, dans `src/games/meme/art/`.
 
 Les textes français utilisent des espaces insécables avant `:`, `;`, `?` et `!`, pour qu’un signe ne se retrouve jamais seul en début de ligne.
 

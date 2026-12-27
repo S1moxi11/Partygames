@@ -1,28 +1,20 @@
 import {
-  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
 } from 'react'
+import { countdown } from '@/lib/countdown'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 
 /** Secondes restantes avant l'échéance, ou `null` s'il n'y en a pas. */
 export function useSeconds(endsAt: number | null, now: () => number): number | null {
-  const subscribe = useCallback(
-    (notify: () => void) => {
-      if (endsAt === null) return () => {}
-      const id = setInterval(notify, 120)
-      return () => clearInterval(id)
-    },
-    [endsAt],
-  )
-  return useSyncExternalStore(subscribe, () =>
-    endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now()) / 1000)),
-  )
+  const { subscribe, read } = useMemo(() => countdown(endsAt, now), [endsAt, now])
+  return useSyncExternalStore(subscribe, read)
 }
 
 /** Bips sur les dernières secondes, puis alarme si l'écran suivant ne sonne pas lui-même. */
