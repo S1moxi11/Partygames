@@ -150,6 +150,25 @@ const SOUNDS = {
     tone({ freq: 230, to: 460, length: 0.7, gain: 0.1, type: 'triangle' })
     tone({ freq: 460, to: 300, at: 0.68, length: 1.1, gain: 0.1, type: 'triangle' })
   },
+  splash: () => {
+    burst({ length: 0.5, gain: 0.3, from: 1500, to: 240 })
+    burst({ at: 0.06, length: 0.3, gain: 0.12, from: 3200, to: 900, type: 'bandpass', q: 1.2 })
+    for (const [i, freq] of [420, 560, 760].entries()) {
+      tone({ freq, to: freq * 1.5, at: 0.16 + i * 0.07, length: 0.07, gain: 0.06 })
+    }
+  },
+  hit: () => {
+    burst({ length: 0.7, gain: 0.6, from: 2100, to: 90 })
+    tone({ freq: 160, to: 42, length: 0.5, gain: 0.5 })
+  },
+  thunder: () => {
+    burst({ length: 0.09, gain: 0.5, from: 7000, to: 2500, type: 'highpass' })
+    burst({ at: 0.07, length: 1.3, gain: 0.45, from: 700, to: 70 })
+  },
+  sonar: () => {
+    tone({ freq: 1180, to: 1120, length: 0.9, gain: 0.13 })
+    tone({ freq: 1180, to: 1120, at: 0.5, length: 0.7, gain: 0.04 })
+  },
   boom: () => {
     burst({ length: 1.7, gain: 0.95, from: 2600, to: 60 })
     burst({ length: 0.22, gain: 0.6, from: 5200, to: 900, type: 'highpass' })

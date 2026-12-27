@@ -119,7 +119,7 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
         )}
       </div>
       <p role="status" className="my-3 flex min-h-12 items-center text-center text-balance text-ink-2">
-        {shot ? 'On te reconnaît ?' : (trouble ?? 'Ton visage dans le rond, et souris.')}
+        {shot ? 'On te reconnaît ?' : (trouble ?? 'Ton visage dans le rond, et souris.')}
       </p>
 
       {/* Hauteur constante : le panneau ne saute pas entre la prise et la validation. */}

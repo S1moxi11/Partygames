@@ -233,6 +233,39 @@ export const GAMES: Record<GameId, GameInfo> = {
     ],
     load: () => import('./loup-garou').then((m) => m.default),
   },
+  'bataille-navale': {
+    id: 'bataille-navale',
+    name: 'Bataille Navale',
+    tagline: 'Une seule mer, plusieurs flottes, aucun allié.',
+    accent: '#38b6ff',
+    modes: ['local', 'online'],
+    min: 2,
+    max: 8,
+    duration: '10 min',
+    rules: [
+      {
+        title: 'Une mer pour tous',
+        text: 'Chacun cache sa flotte sur la même grille. Tu ne vois que tes bateaux et les cases déjà frappées. Deux flottes peuvent se croiser au même endroit sans le savoir.',
+      },
+      {
+        title: 'Feu !',
+        text: 'Vise une case et tire. L’obus touche tout ce qui s’y trouve, tes propres bateaux compris. Une case ne se frappe qu’une fois.',
+      },
+      {
+        title: 'Salves et radar',
+        text: 'En salve, tout le monde verrouille sa case et les obus partent ensemble. Une fois par partie, le radar compte les cases ennemies autour d’un point au lieu de tirer.',
+      },
+      {
+        title: 'La tempête',
+        text: 'Quand la partie s’éternise, la foudre s’en mêle et frappe au hasard, de plus en plus fort.',
+      },
+      {
+        title: 'Coulé, tu regardes',
+        text: 'Sans bateau à flot, tu passes spectateur et tu vois toute la mer. La dernière flotte gagne. Points : touché 1, coulé 2 de plus, survie 5.',
+      },
+    ],
+    load: () => import('./bataille-navale').then((m) => m.default),
+  },
 }
 
 export const GAME_LIST: GameInfo[] = GAME_IDS.map((id) => GAMES[id])
