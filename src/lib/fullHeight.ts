@@ -3,21 +3,21 @@ export interface Measures {
   width: number
   height: number
   screen: { width: number; height: number }
-  /** Zones sûres : barre d'état en haut, barre d'accueil en bas. */
+  /** Hauteur de la barre d'état, quand la page passe dessous. */
   top: number
-  bottom: number
 }
 
 /**
- * iPhone, application installée : la page passe sous la barre d'état, mais
- * selon les versions iOS l'oublie dans `innerHeight` comme dans `dvh`. Un
- * iPhone 15 annonce alors 793 px au lieu de 852, et laisse 59 px vides en bas.
- * Quand l'écart est exactement celui de la barre d'état, on croit l'écran.
+ * iPhone, application installée : tout l'écran est à nous, mais iOS l'annonce
+ * parfois amputé de la barre d'état, 793 px au lieu de 852 sur un iPhone 15.
+ * Renvoie la vraie hauteur dans les deux cas, et rien si la fenêtre est plus
+ * petite pour une autre raison, comme le clavier.
  */
-export function fullHeight({ width, height, screen, top, bottom }: Measures): number | null {
+export function fullHeight({ width, height, screen, top }: Measures): number | null {
   const sides = [screen.width, screen.height]
   const full = height >= width ? Math.max(...sides) : Math.min(...sides)
   const missing = full - height
-  const covers = top > 0 && bottom > 0
-  return covers && missing > 0 && Math.abs(missing - top) <= 2 ? full : null
+  const whole = Math.abs(missing) <= 2
+  const amputated = Math.abs(missing - top) <= 2
+  return top > 0 && (whole || amputated) ? full : null
 }

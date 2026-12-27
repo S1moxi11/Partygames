@@ -122,11 +122,13 @@
 }
 
 /*
- * Hauteur de l'application. `dvh` suit la barre d'outils du navigateur ; `vh`
- * sert de repli. viewport.ts corrige ces valeurs quand un iPhone se trompe.
+ * Hauteurs. `--screen-h` est tout ce que l'application peut peindre, et `--app-h`
+ * en retire le clavier (viewport.ts). `dvh` suit la barre d'outils du navigateur ;
+ * `vh` sert de repli.
  */
 :root {
-  --app-h: 100vh;
+  --screen-h: 100vh;
+  --app-h: var(--screen-h);
   --app-y: 0px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -134,13 +136,28 @@
 
 @supports (height: 100dvh) {
   :root {
-    --app-h: 100dvh;
+    --screen-h: 100dvh;
+  }
+
+  /*
+   * Installée sur un iPhone, la page passe sous la barre d'état, mais iOS oublie
+   * souvent celle-ci dans `dvh` : 793 px au lieu de 852. `lvh`, lui, reste juste.
+   */
+  @media (display-mode: standalone) {
+    :root {
+      --screen-h: min(100lvh, calc(100dvh + env(safe-area-inset-top, 0px)));
+    }
   }
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    /*
+     * iOS ne peint rien sous le bas du document, pas même un élément fixe, et
+     * borne la fenêtre à cette hauteur : au document de remplir l'écran.
+     */
+    min-height: var(--screen-h);
     /* Peint aussi ce que l'application ne couvre pas : sous la barre de Safari, par exemple. */
     background: var(--color-night);
     overscroll-behavior: none;
