@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { ofName } from '@/core/french'
 import { makePlayers } from '@/games/testing'
-import { describeShots, ofName } from './report'
+import { describeShots } from './report'
 
 const players = makePlayers(3)
 const [first, second, third] = players.map(({ name }) => name) as [string, string, string]
 
 describe('compte rendu des tirs', () => {
-  it('élide devant une voyelle', () => {
-    expect(ofName('Inès')).toBe('d’Inès')
-    expect(ofName('Léa')).toBe('de Léa')
-  })
-
   it('regroupe les cases d’une même victime, puis les coulés, puis les ploufs', () => {
     const text = describeShots(
       [

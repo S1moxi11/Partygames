@@ -1,5 +1,5 @@
 import { Check, RotateCcw } from 'lucide-react'
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { bakeStroke, DrawingPad, type LiveStroke } from '@/canvas/DrawingPad'
 import { DrawingView } from '@/canvas/DrawingView'
 import { useLiveSender, useLiveStrokes } from '@/canvas/live'
@@ -17,6 +17,7 @@ import { EndActions, ScoreBoard, WaitingFor } from '@/ui/people'
 import { Peek } from '@/ui/secret'
 import { Timer } from '@/ui/Timer'
 import { useCue } from '@/ui/useCue'
+import { useDeadline } from '@/ui/useDeadline'
 import { HandVote, SecretVote, VoteBars } from '@/ui/vote'
 import { BigWord, GuessForm, SecretCard } from '@/ui/words'
 import type { FauxArtisteAction, FauxArtisteView } from './engine'
@@ -103,15 +104,10 @@ function Turn({ view, me, mode, host, players, send, now, live }: Props) {
 
   /** Geste en cours, pour ne pas le perdre si le chrono tombe doigt posé. */
   const gesture = useRef<LiveStroke | null>(null)
-  const expire = useEffectEvent(() => {
+  useDeadline(mine ? view.endsAt : null, now, () => {
     const unfinished = gesture.current && bakeStroke(gesture.current)
     send({ type: 'tracer', strokes: unfinished ? [...draft, unfinished] : draft })
   })
-  useEffect(() => {
-    if (!mine || view.endsAt === null) return
-    const id = setTimeout(() => expire(), Math.max(0, view.endsAt - now()))
-    return () => clearTimeout(id)
-  }, [mine, view.endsAt, now])
 
   // Ma propre ébauche, ou les traits que l'artiste est en train de poser.
   const pending = mine ? draft : ghost

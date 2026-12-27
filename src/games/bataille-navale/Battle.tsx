@@ -10,6 +10,7 @@ import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { Stage } from '@/ui/layout'
 import { Timer } from '@/ui/Timer'
+import { useDeadline } from '@/ui/useDeadline'
 import type { NavalAction, NavalView, ShotView } from './engine'
 import { cellName, cellsOf } from './geometry'
 import { GRID } from './Placement'
@@ -99,16 +100,10 @@ export function Battle(props: Props) {
     }
     if (phase === 'tir') setTarget(null)
   }
-  const expire = useEffectEvent(() => {
-    // Temps écoulé : la case visée part toute seule, l'hôte tire au sort sinon.
+  // Temps écoulé : la case visée part toute seule, l'hôte tire au sort sinon.
+  useDeadline(phase === 'bilan' ? null : view.endsAt, now, () => {
     if ((shooting || aiming) && !done) fire()
   })
-  const clock = useEffectEvent(now)
-  useEffect(() => {
-    if (view.endsAt === null || phase === 'bilan') return
-    const id = setTimeout(() => expire(), Math.max(0, view.endsAt - clock()))
-    return () => clearTimeout(id)
-  }, [view.endsAt, phase])
 
   const point = (cell: number) => {
     if (cell === target) return

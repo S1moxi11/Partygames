@@ -266,6 +266,39 @@ export const GAMES: Record<GameId, GameInfo> = {
     ],
     load: () => import('./bataille-navale').then((m) => m.default),
   },
+  insight: {
+    id: 'insight',
+    name: 'Insight',
+    tagline: 'Tu crois connaître tes amis ? Prouve-le.',
+    accent: '#ee82ff',
+    modes: ['local', 'online'],
+    min: 2,
+    max: 12,
+    duration: '15 min',
+    rules: [
+      {
+        title: 'Qui a écrit ça ?',
+        text: 'Tout le monde répond en secret à la même question. Les réponses s’étalent sans signature : relie chacune à son auteur. 1 point par visage retrouvé.',
+      },
+      {
+        title: 'Devine sa réponse',
+        text: 'Une seule personne répond pour de vrai, les autres parient sur ce qu’elle a écrit. 2 points si tu vois juste, et 1 pour elle si quelqu’un l’a percée à jour.',
+      },
+      {
+        title: 'Le portrait',
+        text: 'Une question sur l’un de vous. Les réponses sont anonymes et la personne concernée choisit sa préférée. 2 points pour son auteur.',
+      },
+      {
+        title: 'Qui d’entre nous ?',
+        text: 'Désignez quelqu’un, tous en même temps. 1 point si tu as suivi la majorité. La personne désignée a le droit de se défendre.',
+      },
+      {
+        title: 'Débattez',
+        text: 'L’hôte révèle les réponses à son rythme. Prenez le temps : les meilleures histoires commencent là.',
+      },
+    ],
+    load: () => import('./insight').then((m) => m.default),
+  },
 }
 
 export const GAME_LIST: GameInfo[] = GAME_IDS.map((id) => GAMES[id])

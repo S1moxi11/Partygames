@@ -1,4 +1,5 @@
 import type { Player, PlayerId } from '@/core/engine'
+import { ofName } from '@/core/french'
 import { findPlayer, listNames } from '@/core/players'
 import type { ShotView } from './engine'
 import { cellName } from './geometry'
@@ -11,11 +12,6 @@ const NAMES: Record<number, string> = {
 }
 
 export const shipName = (length: number) => NAMES[length] ?? 'bateau'
-
-/** « de Léa », « d’Inès ». */
-export function ofName(name: string): string {
-  return /^[aeiouyhàâäéèêëîïôöùûü]/i.test(name) ? `d’${name}` : `de ${name}`
-}
 
 /**
  * Ce qu'ont fait les obus d'un même tireur, en une phrase dont il est le sujet :

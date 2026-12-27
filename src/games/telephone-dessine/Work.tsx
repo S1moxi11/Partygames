@@ -1,5 +1,5 @@
 import { Check, Lightbulb } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { bakeStroke, DrawingPad, type LiveStroke } from '@/canvas/DrawingPad'
 import { DrawingView } from '@/canvas/DrawingView'
 import { FIRST_BRUSH, Toolbar } from '@/canvas/Toolbar'
@@ -11,8 +11,16 @@ import { Button } from '@/ui/Button'
 import { Badge, Stage, Title } from '@/ui/layout'
 import { WaitingFor } from '@/ui/people'
 import { Timer } from '@/ui/Timer'
-import { pageMark, useDraft } from './draft'
-import { sentencesFor, TEXT_MAX, type TelephoneAction, type TelephoneView } from './engine'
+import { useDeadline } from '@/ui/useDeadline'
+import { useDraft } from '@/ui/useDraft'
+import { WriteBox } from '@/ui/words'
+import {
+  sentencesFor,
+  TEXT_MAX,
+  type Page,
+  type TelephoneAction,
+  type TelephoneView,
+} from './engine'
 
 type Props = ScreenProps<TelephoneView, TelephoneAction>
 
@@ -47,17 +55,6 @@ export function Work(props: Props) {
   )
 }
 
-/** Rend le travail tout seul quand le temps est écoulé. */
-function useDeadline(endsAt: number | null, now: () => number, onEnd: () => void): void {
-  const end = useEffectEvent(onEnd)
-  const read = useEffectEvent(now)
-  useEffect(() => {
-    if (endsAt === null) return
-    const id = setTimeout(() => end(), Math.max(0, endsAt - read()))
-    return () => clearTimeout(id)
-  }, [endsAt])
-}
-
 function Head({ view, now }: Pick<Props, 'view' | 'now'>) {
   return (
     <div className="mb-3 flex min-h-8 items-center gap-3">
@@ -69,8 +66,14 @@ function Head({ view, now }: Pick<Props, 'view' | 'now'>) {
   )
 }
 
+/** Empreinte de la page reçue : deux parties différentes ne se mélangent pas. */
+function pageMark(page: Page | null): string {
+  if (!page) return 'depart'
+  return page.kind === 'texte' ? page.text : `${page.art.length}:${page.art[0]?.d.slice(0, 16) ?? ''}`
+}
+
 function draftId({ view, me }: Props): string {
-  return [me, view.round, view.step, pageMark(view.task?.previous ?? null)].join('|')
+  return ['telephone', me, view.round, view.step, pageMark(view.task?.previous ?? null)].join('|')
 }
 
 function Write(props: Props) {
@@ -119,10 +122,9 @@ function Write(props: Props) {
           label="Dessin à décrire"
         />
       )}
-      <textarea
+      <WriteBox
         value={draft.value}
         maxLength={TEXT_MAX}
-        rows={3}
         placeholder={
           art
             ? 'Ce que tu vois, en une phrase'
@@ -130,17 +132,8 @@ function Write(props: Props) {
               ? 'Une licorne coincée dans un jacuzzi'
               : 'Un pingouin négocie son crédit immobilier'
         }
-        aria-label={art ? 'Description du dessin' : 'Phrase de départ'}
-        autoCapitalize="sentences"
-        enterKeyHint="done"
-        className="w-full resize-none rounded-3xl border border-white/20 bg-black/35 px-5 py-4 text-[1.35rem] leading-snug font-bold placeholder:font-medium placeholder:text-ink-3 focus:border-accent focus:outline-none"
-        onChange={(event) => draft.change(event.target.value.replace(/\n/g, ' '))}
-        onKeyDown={(event) => {
-          // La touche Entrée range le clavier : une phrase tient sur une ligne.
-          if (event.key !== 'Enter') return
-          event.preventDefault()
-          event.currentTarget.blur()
-        }}
+        label={art ? 'Description du dessin' : 'Phrase de départ'}
+        onChange={draft.change}
       />
       <div className="mt-2 flex min-h-12 items-center justify-between px-1 text-ink-3">
         {art ? (

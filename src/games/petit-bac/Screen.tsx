@@ -14,6 +14,7 @@ import { Badge, SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard, WaitingFor } from '@/ui/people'
 import { Timer } from '@/ui/Timer'
 import { useCue } from '@/ui/useCue'
+import { useDeadline } from '@/ui/useDeadline'
 import { ANSWER_MAX, SPIN, type PetitBacAction, type PetitBacView, type SheetLine } from './engine'
 
 type Props = ScreenProps<PetitBacView, PetitBacAction>
@@ -124,12 +125,10 @@ function Write({ view, players, me, mode, now, send }: Props) {
   const filled = answers.every((answer) => answer.trim() !== '')
   const typing = useKeyboard()
   const submit = () => send({ type: 'rendre', answers })
-  const expire = useEffectEvent(submit)
   const share = useEffectEvent(() => {
     pushed.current = Date.now()
     send({ type: 'brouillon', answers })
   })
-  const read = useEffectEvent(now)
 
   // Copie régulière chez l'hôte : rien ne se perd si le téléphone s'éteint.
   useEffect(() => {
@@ -139,11 +138,7 @@ function Write({ view, players, me, mode, now, send }: Props) {
     return () => clearTimeout(id)
   }, [answers, mode])
 
-  useEffect(() => {
-    if (view.endsAt === null) return
-    const id = setTimeout(() => expire(), Math.max(0, view.endsAt - read()))
-    return () => clearTimeout(id)
-  }, [view.endsAt])
+  useDeadline(view.endsAt, now, submit)
 
   // Ni le clavier qui s'ouvre ni le bouton qui revient ne doivent masquer la case en cours.
   useEffect(() => {
