@@ -45,7 +45,7 @@ export function Settings({ config, onChange, mode }: SettingsProps<PetitBacConfi
                   set({ categories: categories.filter((item) => item !== category) })
                 }}
               >
-                {category} <X size={16} className="text-ink-2" />
+                {category} <X className="size-4 text-ink-2" />
               </button>
             </li>
           ))}
@@ -59,7 +59,7 @@ export function Settings({ config, onChange, mode }: SettingsProps<PetitBacConfi
                   setOpen(true)
                 }}
               >
-                <Plus size={17} /> Ajouter
+                <Plus className="size-4.25" /> Ajouter
               </button>
             </li>
           )}
@@ -92,7 +92,7 @@ export function Settings({ config, onChange, mode }: SettingsProps<PetitBacConfi
               set({ categories: shuffle(Math.random, CATEGORIES).slice(0, 6) })
             }}
           >
-            <Shuffle size={16} /> Au hasard
+            <Shuffle className="size-4" /> Au hasard
           </button>
         </div>
       </div>
@@ -197,7 +197,7 @@ function CategoryPicker({ value, onChange }: { value: string[]; onChange(next: s
               setQuery('')
             }}
           >
-            <Plus size={17} className="text-accent" /> {text}
+            <Plus className="size-4.25 text-accent" /> {text}
           </button>
         )}
         {shown.map((category) => {

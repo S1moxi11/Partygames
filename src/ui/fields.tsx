@@ -61,7 +61,7 @@ export function Stepper({ label, hint, value, min, max, onChange, format }: Step
           disabled={value <= min}
           onClick={() => step(-1)}
         >
-          <Minus size={20} />
+          <Minus className="size-5" />
         </button>
         <output className="min-w-12 px-1 text-center text-xl font-bold tabular-nums">
           {format ? format(value) : value}
@@ -73,7 +73,7 @@ export function Stepper({ label, hint, value, min, max, onChange, format }: Step
           disabled={value >= max}
           onClick={() => step(1)}
         >
-          <Plus size={20} />
+          <Plus className="size-5" />
         </button>
       </div>
     </Field>
@@ -208,7 +208,7 @@ export function Chips<T extends string>({
                 )
               }}
             >
-              {on && <Check size={17} className="text-accent" />}
+              {on && <Check className="size-4.25 text-accent" />}
               {option.label}
             </button>
           )

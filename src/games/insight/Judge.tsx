@@ -102,7 +102,7 @@ function Verdict(props: Props) {
                       on ? 'border-good bg-good text-night' : 'border-white/25 text-transparent',
                     )}
                   >
-                    <Check size={20} strokeWidth={3.5} />
+                    <Check className="size-5" strokeWidth={3.5} />
                   </span>
                 </button>
               ) : (

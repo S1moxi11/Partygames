@@ -1,5 +1,5 @@
 import { Eraser, Trash2, Undo2 } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
@@ -43,6 +43,8 @@ interface Props {
   canUndo: boolean
   onUndo(): void
   onClear(): void
+  /** Le bouton qui valide le dessin, sous les outils ou à leur suite selon la place. */
+  children: ReactNode
 }
 
 function tap(): void {
@@ -50,11 +52,11 @@ function tap(): void {
   buzz('tap')
 }
 
-export function Toolbar({ brush, onBrush, canUndo, onUndo, onClear }: Props) {
+export function Toolbar({ brush, onBrush, canUndo, onUndo, onClear, children }: Props) {
   const erasing = brush.color === ERASER
   return (
-    <div className="flex flex-col gap-1.5">
-      <div role="radiogroup" aria-label="Encre" className="grid grid-cols-7">
+    <div className="flex flex-col gap-1.5 flat:gap-0">
+      <div role="radiogroup" aria-label="Encre" className="grid grid-cols-7 slim:grid-cols-14">
         {INKS.map(({ color, name }) => (
           <button
             key={color}
@@ -78,7 +80,7 @@ export function Toolbar({ brush, onBrush, canUndo, onUndo, onClear }: Props) {
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div role="radiogroup" aria-label="Épaisseur" className="flex rounded-2xl bg-black/30">
           {WIDTHS.map(({ value, name }, index) => (
             <button
@@ -98,7 +100,7 @@ export function Toolbar({ brush, onBrush, canUndo, onUndo, onClear }: Props) {
             >
               <span
                 className="rounded-full bg-white"
-                style={{ width: 6 + index * 8, height: 6 + index * 8 }}
+                style={{ width: `${0.375 + index * 0.5}rem`, height: `${0.375 + index * 0.5}rem` }}
               />
             </button>
           ))}
@@ -118,9 +120,10 @@ export function Toolbar({ brush, onBrush, canUndo, onUndo, onClear }: Props) {
             <Undo2 />
           </IconButton>
           <IconButton label="Tout effacer" disabled={!canUndo} onClick={onClear}>
-            <Trash2 size={22} />
+            <Trash2 className="size-5.5" />
           </IconButton>
         </div>
+        <div className="basis-full slim:grow slim:basis-0">{children}</div>
       </div>
     </div>
   )

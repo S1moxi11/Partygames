@@ -11,7 +11,7 @@ export function Invite({ code }: { code: string }) {
   const link = inviteLink(code)
   const label = `QR code du salon ${code}`
   return (
-    <div className="glass flex items-center gap-4 rounded-[28px] p-4">
+    <div className="glass flex items-center gap-4 rounded-[1.75rem] p-4">
       <div className="@container min-w-0 flex-1">
         <div className="text-base font-semibold text-ink-2">Code du salon</div>
         {/* La taille suit la place disponible : « MQHN » est bien plus large que « JTFS ». */}
@@ -22,7 +22,7 @@ export function Invite({ code }: { code: string }) {
           tone="glass"
           size="sm"
           className="mt-3"
-          icon={<Share2 size={19} />}
+          icon={<Share2 className="size-4.75" />}
           onClick={() => void shareInvite(code)}
         >
           Inviter

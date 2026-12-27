@@ -56,7 +56,7 @@ export default defineConfig(({ command, isPreview }) => {
           scope: base,
           display: 'standalone',
           display_override: ['standalone', 'fullscreen'],
-          orientation: 'portrait',
+          orientation: 'any',
           background_color: '#0b0a14',
           theme_color: '#0b0a14',
           categories: ['games', 'entertainment', 'social'],

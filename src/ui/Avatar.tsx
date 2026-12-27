@@ -9,7 +9,7 @@ const SIZES = {
   sm: 'size-10 text-xl ring-2',
   md: 'size-13 text-[1.75rem] ring-2',
   lg: 'size-20 text-[2.75rem] ring-[3px]',
-  xl: 'size-32 text-[4.5rem] ring-4',
+  xl: 'size-32 text-[4.5rem] ring-4 low:size-24 low:text-[3.375rem]',
 } as const
 
 interface Props {

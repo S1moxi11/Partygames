@@ -83,7 +83,7 @@ export function Roster() {
                   player.active ? 'border-accent bg-accent text-night' : 'border-white/25',
                 )}
               >
-                {player.active && <Check size={18} strokeWidth={3.5} />}
+                {player.active && <Check className="size-4.5" strokeWidth={3.5} />}
               </span>
               <Avatar player={player} size="sm" dim={!player.active} />
               <span className={cx('truncate text-lg font-semibold', !player.active && 'text-ink-3')}>
@@ -91,7 +91,7 @@ export function Roster() {
               </span>
             </button>
             <IconButton label={`Modifier ${player.name}`} onClick={() => setEditing(player.id)}>
-              <Pencil size={19} />
+              <Pencil className="size-4.75" />
             </IconButton>
           </li>
         ))}
@@ -101,7 +101,7 @@ export function Roster() {
         <Button
           tone="glass"
           className="mt-3"
-          icon={<Camera size={21} />}
+          icon={<Camera className="size-5.25" />}
           onClick={() => setShooting(true)}
         >
           {faceless > 1 ? `Prendre les ${faceless} selfies` : 'Prendre le selfie'}
@@ -194,7 +194,7 @@ function Editor({ player, onClose }: { player: RosterPlayer; onClose(): void }) 
       <Button
         tone="ghost"
         className="text-bad!"
-        icon={<Trash2 size={20} />}
+        icon={<Trash2 className="size-5" />}
         onClick={() => {
           remove(player.id)
           onClose()

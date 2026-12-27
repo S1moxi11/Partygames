@@ -29,7 +29,12 @@ export function PageView({
           {page.text || <span className="text-ink-3">(silence gêné)</span>}
         </blockquote>
       ) : (
-        <DrawingView drawing={page.art} replay={replay} label={`Dessin de ${author?.name ?? 'personne'}`} />
+        <DrawingView
+          drawing={page.art}
+          replay={replay}
+          className="flat:mx-auto flat:max-w-(--pane-h)"
+          label={`Dessin de ${author?.name ?? 'personne'}`}
+        />
       )}
     </figure>
   )

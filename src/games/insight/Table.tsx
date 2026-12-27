@@ -45,7 +45,7 @@ function Aloud({ view, players, now, send }: Props) {
     >
       <Head view={view} players={players} now={now} />
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-6 text-center">
-        <MessageCircle size={52} className="text-accent" />
+        <MessageCircle className="size-13 text-accent" />
         <p className="max-w-[26ch] text-xl font-semibold text-balance">
           {target.name} a répondu en secret. Chacun annonce son pari à voix haute.
         </p>

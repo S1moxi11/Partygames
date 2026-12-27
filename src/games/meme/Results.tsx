@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { findPlayer, listNames } from '@/core/players'
 import type { ScreenProps } from '@/games/types'
+import { cx } from '@/lib/cx'
 import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
 import { SectionTitle, Stage, Title } from '@/ui/layout'
@@ -52,16 +53,18 @@ export function Round({ view, players, host, send }: Props) {
             <SectionTitle>{flop ? 'Les mèmes' : 'Le mème de la manche'}</SectionTitle>
             <MemeCard meme={top} players={players} onSave={() => setSaving(top)} />
             {results.length > 1 && !flop && <SectionTitle>Les autres mèmes</SectionTitle>}
-            <div className="flex flex-col gap-3">
-              {results.slice(1).map((meme) => (
-                <MemeCard
-                  key={meme.author}
-                  meme={meme}
-                  players={players}
-                  className={flop ? 'mt-3' : undefined}
-                  onSave={() => setSaving(meme)}
-                />
-              ))}
+            {/* Deux par rangée quand il y a la place, sur une tablette par exemple. */}
+            <div className={cx('@container', flop && 'mt-3')}>
+              <div className="grid gap-3 @min-[28rem]:grid-cols-2">
+                {results.slice(1).map((meme) => (
+                  <MemeCard
+                    key={meme.author}
+                    meme={meme}
+                    players={players}
+                    onSave={() => setSaving(meme)}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         )}

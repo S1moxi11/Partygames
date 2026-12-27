@@ -5,10 +5,10 @@ import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 import { Button, IconButton } from '@/ui/Button'
-import { Badge, Stage } from '@/ui/layout'
+import { Badge, BoardStage } from '@/ui/layout'
 import { Timer } from '@/ui/Timer'
 import { useCue } from '@/ui/useCue'
-import { Frame, Head, Theme } from './Create'
+import { Head, Theme } from './Create'
 import type { MemeAction, MemeView, Note } from './engine'
 import { Meme } from './Meme'
 
@@ -27,20 +27,23 @@ export function Vote(props: Props) {
   useCue(`${view.turn}:${meme.index}`, () => play('flip'))
   if (mode === 'local') return <Count key={meme.index} {...props} />
   return (
-    <Stage>
-      <Head label={`Mème ${meme.index + 1} sur ${meme.total}`} theme={null}>
-        {/* Tous les votes sont là : le mème suivant arrive, inutile de sonner la fin. */}
-        {meme.votes < meme.voters && (
-          <Timer
-            endsAt={view.endsAt}
-            total={view.seconds}
-            now={now}
-            alarm={false}
-            className="flex-1"
-          />
-        )}
-      </Head>
-      <Picture view={view} room={318} />
+    <BoardStage
+      above={
+        <Head label={`Mème ${meme.index + 1} sur ${meme.total}`} theme={null}>
+          {/* Tous les votes sont là : le mème suivant arrive, inutile de sonner la fin. */}
+          {meme.votes < meme.voters && (
+            <Timer
+              endsAt={view.endsAt}
+              total={view.seconds}
+              now={now}
+              alarm={false}
+              className="flex-1"
+            />
+          )}
+        </Head>
+      }
+      board={<Picture view={view} />}
+    >
       {view.theme && (
         <p className="mt-3 text-center leading-snug text-balance text-ink-2">
           <Theme>{view.theme}</Theme>
@@ -78,7 +81,7 @@ export function Vote(props: Props) {
                     send({ type: 'noter', meme: meme.index, note: id })
                   }}
                 >
-                  <Icon size={30} className="text-[var(--c)]" />
+                  <Icon className="size-7.5 text-[var(--c)]" />
                   {nom}
                 </button>
               )
@@ -90,15 +93,15 @@ export function Vote(props: Props) {
       <p role="status" className="mt-4 text-center text-ink-2 tabular-nums">
         {meme.votes} {meme.votes > 1 ? 'votes' : 'vote'} sur {meme.voters}
       </p>
-    </Stage>
+    </BoardStage>
   )
 }
 
-function Picture({ view, room }: { view: MemeView; room: number }) {
+function Picture({ view }: { view: MemeView }) {
   return (
-    <Frame key={view.meme!.index} room={room} className="animate-pop">
+    <div key={view.meme!.index} className="animate-pop">
       <Meme template={view.template} texts={view.meme!.texts} />
-    </Frame>
+    </div>
   )
 }
 
@@ -109,7 +112,9 @@ function Count({ view, send }: Props) {
   const [down, setDown] = useState(0)
   const left = meme.voters - up - down
   return (
-    <Stage
+    <BoardStage
+      above={<Head label={`Mème ${meme.index + 1} sur ${meme.total}`} theme={view.theme} />}
+      board={<Picture view={view} />}
       footer={
         <Button
           size="lg"
@@ -120,8 +125,6 @@ function Count({ view, send }: Props) {
         </Button>
       }
     >
-      <Head label={`Mème ${meme.index + 1} sur ${meme.total}`} theme={view.theme} />
-      <Picture view={view} room={388} />
       <p className="mt-3 mb-2 text-center text-balance text-ink-2">
         À trois, chacun lève, couche ou baisse son pouce. L’auteur s’abstient, l’air de rien.
       </p>
@@ -131,7 +134,7 @@ function Count({ view, send }: Props) {
       <Hands label="Pouces baissés" value={down} left={left} onChange={setDown}>
         <ThumbsDown className="text-bad" />
       </Hands>
-    </Stage>
+    </BoardStage>
   )
 }
 

@@ -24,8 +24,8 @@ import { toast } from '@/store/toast'
 import { Avatar } from '@/ui/Avatar'
 import { Button, IconButton } from '@/ui/Button'
 import { GameLoading } from '@/ui/GameFrame'
-import { GameBadges, GameCard, Rules } from '@/ui/GameParts'
-import { SectionTitle, Stage, TopBar, useAccent } from '@/ui/layout'
+import { GameBadges, GameCard, GameGrid, Rules } from '@/ui/GameParts'
+import { Panes, SectionTitle, Stage, TopBar, useAccent } from '@/ui/layout'
 import { GameIcon } from '@/ui/neon'
 import { ProfileForm } from '@/ui/ProfileForm'
 import { Sheet } from '@/ui/Sheet'
@@ -65,7 +65,7 @@ export function Lobby({ snapshot, host, onLeave }: Props) {
     : waiting
 
   const pickGame = (
-    <div className="grid grid-cols-2 gap-3">
+    <GameGrid>
       {GAME_LIST.filter((item) => item.modes.includes('online')).map((item) => (
         <GameCard
           key={item.id}
@@ -77,15 +77,15 @@ export function Lobby({ snapshot, host, onLeave }: Props) {
           }}
         />
       ))}
-    </div>
+    </GameGrid>
   )
 
   return (
-    <div className="flex h-full animate-fade flex-col">
+    <div data-wide className="flex h-full animate-fade flex-col">
       <TopBar
         left={
           <IconButton label="Quitter le salon" onClick={() => setSheet('quitter')}>
-            <LogOut size={22} className="rotate-180" />
+            <LogOut className="size-5.5 rotate-180" />
           </IconButton>
         }
         title="Salon"
@@ -115,84 +115,89 @@ export function Lobby({ snapshot, host, onLeave }: Props) {
           )
         }
       >
-        {opening ? (
-          <Linking
-            label="Ouverture du salon…"
-            slow="Le serveur qui met les téléphones en relation ne répond pas. Vérifie ta connexion, l’essai suivant est automatique."
-          />
-        ) : (
-          <Invite code={code} />
-        )}
-
-        <SectionTitle aside={`${players.length} présent${players.length > 1 ? 's' : ''}`}>
-          Autour de la table
-        </SectionTitle>
-        <ul className="flex flex-wrap gap-2">
-          {members.map((member) => (
-            <li key={member.id} className="max-w-full">
-              <Member
-                member={member}
-                mine={member.id === you}
-                crown={member.id === hostId}
-                onTap={
-                  member.id === you
-                    ? () => setSheet('profil')
-                    : host
-                      ? () => setTarget(member)
-                      : undefined
-                }
+        <Panes>
+          <section>
+            {opening ? (
+              <Linking
+                label="Ouverture du salon…"
+                slow="Le serveur qui met les téléphones en relation ne répond pas. Vérifie ta connexion, l’essai suivant est automatique."
               />
-            </li>
-          ))}
-        </ul>
-
-        {game ? (
-          <>
-            <SectionTitle
-              aside={
-                host && (
-                  <button
-                    type="button"
-                    className="min-h-12 px-2 font-semibold text-ink"
-                    onClick={() => setSheet('jeux')}
-                  >
-                    Changer
-                  </button>
-                )
-              }
-            >
-              Au programme
-            </SectionTitle>
-            <div className="glass flex items-center gap-3 rounded-[28px] p-3.5">
-              <GameIcon game={game.id} className="size-20 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <h3 className="text-xl leading-tight font-bold">{game.name}</h3>
-                <GameBadges game={game} className="mt-2" />
-              </div>
-              <IconButton label="Règles" className="self-start" onClick={() => setSheet('regles')}>
-                <BookOpen size={22} />
-              </IconButton>
-            </div>
-            {host && (
-              <>
-                <SectionTitle>Réglages</SectionTitle>
-                {module && config !== null ? (
-                  <module.Settings config={config} onChange={setConfig} players={players} mode="online" />
-                ) : (
-                  <GameLoading failed={failed} retry={retry} />
-                )}
-                <ScoreReset key={game.id} game={game.id} />
-              </>
+            ) : (
+              <Invite code={code} />
             )}
-          </>
-        ) : (
-          host && (
-            <>
-              <SectionTitle>À quoi on joue ?</SectionTitle>
-              {pickGame}
-            </>
-          )
-        )}
+
+            <SectionTitle aside={`${players.length} présent${players.length > 1 ? 's' : ''}`}>
+              Autour de la table
+            </SectionTitle>
+            <ul className="flex flex-wrap gap-2">
+              {members.map((member) => (
+                <li key={member.id} className="max-w-full">
+                  <Member
+                    member={member}
+                    mine={member.id === you}
+                    crown={member.id === hostId}
+                    onTap={
+                      member.id === you
+                        ? () => setSheet('profil')
+                        : host
+                          ? () => setTarget(member)
+                          : undefined
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            {game ? (
+              <>
+                <SectionTitle
+                  aside={
+                    host && (
+                      <button
+                        type="button"
+                        className="min-h-12 px-2 font-semibold text-ink"
+                        onClick={() => setSheet('jeux')}
+                      >
+                        Changer
+                      </button>
+                    )
+                  }
+                >
+                  Au programme
+                </SectionTitle>
+                <div className="glass flex items-center gap-3 rounded-[1.75rem] p-3.5">
+                  <GameIcon game={game.id} className="size-20 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-xl leading-tight font-bold">{game.name}</h3>
+                    <GameBadges game={game} className="mt-2" />
+                  </div>
+                  <IconButton label="Règles" className="self-start" onClick={() => setSheet('regles')}>
+                    <BookOpen className="size-5.5" />
+                  </IconButton>
+                </div>
+                {host && (
+                  <>
+                    <SectionTitle>Réglages</SectionTitle>
+                    {module && config !== null ? (
+                      <module.Settings config={config} onChange={setConfig} players={players} mode="online" />
+                    ) : (
+                      <GameLoading failed={failed} retry={retry} />
+                    )}
+                    <ScoreReset key={game.id} game={game.id} />
+                  </>
+                )}
+              </>
+            ) : (
+              host && (
+                <>
+                  <SectionTitle>À quoi on joue ?</SectionTitle>
+                  {pickGame}
+                </>
+              )
+            )}
+          </section>
+        </Panes>
       </Stage>
 
       <Sheet open={sheet === 'jeux'} onClose={close} title="À quoi on joue ?">
@@ -237,7 +242,7 @@ export function Lobby({ snapshot, host, onLeave }: Props) {
         footer={
           <Button
             tone="bad"
-            icon={<UserX size={20} />}
+            icon={<UserX className="size-5" />}
             onClick={() => {
               if (target) kick(target.id)
               setTarget(null)
@@ -279,8 +284,8 @@ function Member({ member, mine, crown, onTap }: MemberProps) {
       <span className={cx('truncate font-semibold', !member.online && 'text-ink-3')}>
         {member.name}
       </span>
-      {crown && <Crown size={17} className="shrink-0 text-warn" aria-label="Hôte" />}
-      {mine && <Pencil size={16} className="shrink-0 text-ink-3" aria-label="Modifier" />}
+      {crown && <Crown className="size-4.25 shrink-0 text-warn" aria-label="Hôte" />}
+      {mine && <Pencil className="size-4 shrink-0 text-ink-3" aria-label="Modifier" />}
       {!member.online && <span className="shrink-0 text-sm text-ink-3">absent</span>}
     </button>
   )

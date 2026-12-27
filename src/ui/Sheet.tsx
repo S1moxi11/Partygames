@@ -53,7 +53,7 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
       <motion.div
         ref={panel}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90%] max-w-[520px] flex-col rounded-t-[32px] border-t border-white/15 bg-night-2 shadow-[0_-20px_60px_rgb(0_0_0/0.6)] outline-none"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90%] max-w-[32.5rem] flex-col rounded-t-4xl border-t border-white/15 bg-night-2 shadow-[0_-20px_60px_rgb(0_0_0/0.6)] outline-none"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -80,7 +80,7 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         <div
           className={cx(
             'scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-4',
-            footer ? 'fade-bottom' : undefined,
+            footer ? 'fade-y' : 'fade-top',
           )}
         >
           {children}

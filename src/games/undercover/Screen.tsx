@@ -6,6 +6,7 @@ import type { ScreenProps } from '@/games/types'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
+import { useKeyboard } from '@/lib/viewport'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
@@ -125,7 +126,7 @@ function Clues(props: Props) {
       footer={
         <>
           {(mine || mode === 'local') && (
-            <Button size="lg" icon={<Mic size={22} />} onClick={() => send({ type: 'suivant' })}>
+            <Button size="lg" icon={<Mic className="size-5.5" />} onClick={() => send({ type: 'suivant' })}>
               {last ? 'Indice donné, on débat' : 'Indice donné'}
             </Button>
           )}
@@ -137,7 +138,7 @@ function Clues(props: Props) {
           {host && (
             <Button
               tone="ghost"
-              icon={<Vote size={20} />}
+              icon={<Vote className="size-5" />}
               onClick={() => send({ type: 'passer-au-vote' })}
             >
               Voter tout de suite
@@ -206,9 +207,9 @@ function Debate(props: Props) {
         total={view.debate}
         now={now}
         shape="ring"
-        className="mx-auto size-52 text-3xl"
+        className="mx-auto size-52 text-3xl low:size-36 low:text-xl"
       />
-      <div className="mt-8 flex flex-wrap justify-center gap-2">
+      <div className="mt-8 flex flex-wrap justify-center gap-2 low:mt-5">
         {view.seats
           .filter((seat) => seat.alive)
           .map((seat) => (
@@ -314,6 +315,7 @@ function Verdict({ view, host, players, send }: Props) {
 function LastChance({ view, me, mode, host, players, send }: Props) {
   const out = findPlayer(players, view.verdict?.out)
   const mine = mode === 'local' || me === out.id
+  const typing = useKeyboard()
   const { guess } = view
   useCue(guess ? `reponse:${guess.correct}` : 'attente', () => {
     if (guess) play(guess.correct ? 'good' : 'bad')
@@ -354,7 +356,8 @@ function LastChance({ view, me, mode, host, players, send }: Props) {
     <Stage
       center
       footer={
-        host && (
+        host &&
+        !typing && (
           <Button tone="ghost" onClick={() => send({ type: 'force' })}>
             Pas de réponse, on continue
           </Button>

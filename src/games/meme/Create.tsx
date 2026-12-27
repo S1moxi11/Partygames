@@ -6,7 +6,7 @@ import { cx } from '@/lib/cx'
 import { play } from '@/lib/sound'
 import { useKeyboard } from '@/lib/viewport'
 import { Button, IconButton } from '@/ui/Button'
-import { Badge, Stage } from '@/ui/layout'
+import { Badge, BoardStage } from '@/ui/layout'
 import { WaitingFor } from '@/ui/people'
 import { Timer } from '@/ui/Timer'
 import { useDeadline } from '@/ui/useDeadline'
@@ -50,26 +50,6 @@ export function Head({
             <Theme>{theme}</Theme>
           </p>
         ))}
-    </div>
-  )
-}
-
-/** Côté du dessin : la largeur de l'écran, ou ce que laissent `room` pixels d'interface. */
-export function Frame({
-  room,
-  className,
-  children,
-}: {
-  room: number
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cx('relative mx-auto aspect-square w-full shrink-0', className)}
-      style={{ maxWidth: `calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - ${room}px)` }}
-    >
-      {children}
     </div>
   )
 }
@@ -136,9 +116,9 @@ function Write({ view, me, mode, host, now, send }: Props) {
   const steps = (
     <>
       {step('Légende précédente', active - 1, <ChevronLeft />)}
-      <p className="min-w-0 flex-1 truncate text-center font-semibold">
-        {zone.nom}
-        <span className="ml-2 text-sm font-medium text-ink-3 tabular-nums">
+      <p className="flex min-w-0 flex-1 items-baseline justify-center gap-2 font-semibold">
+        <span className="truncate">{zone.nom}</span>
+        <span className="shrink-0 text-sm font-medium text-ink-3 tabular-nums">
           {text.length} / {zone.max}
         </span>
       </p>
@@ -146,8 +126,83 @@ function Write({ view, me, mode, host, now, send }: Props) {
     </>
   )
 
+  const above = typing ? (
+    // Clavier ouvert, chaque pixel compte : le dessin et le champ doivent tenir ensemble.
+    <div className="-mt-1 mb-2 flex items-center">
+      {steps}
+      {limited && (
+        <Timer
+          endsAt={view.endsAt}
+          total={view.seconds}
+          now={now}
+          shape="ring"
+          className="ml-1 size-11 text-[0.5625rem]"
+        />
+      )}
+    </div>
+  ) : (
+    <>
+      <div className="flex items-center">
+        <div className="min-w-0 flex-1">
+          <Head label={`Manche ${view.turn + 1} sur ${view.rounds}`} theme={view.theme}>
+            {limited && (
+              <Timer endsAt={view.endsAt} total={view.seconds} now={now} className="flex-1" />
+            )}
+          </Head>
+        </div>
+        {host && mode === 'online' && view.swappable && (
+          <IconButton
+            label="Changer d’image"
+            className="-my-2 -mr-2.5 mb-0.5"
+            onClick={() => send({ type: 'passer' })}
+          >
+            <RefreshCw className="size-5.25" />
+          </IconButton>
+        )}
+      </div>
+      <p className="mb-2.5 text-center leading-snug text-balance text-ink-2">
+        {limited && view.theme ? <Theme>{view.theme}</Theme> : aide}
+      </p>
+    </>
+  )
+  const board = (
+    <div className="relative">
+      <Meme template={view.template} texts={texts} />
+      {zones.map((item, i) => (
+        <button
+          key={item.nom}
+          type="button"
+          aria-label={`Écrire : ${item.nom}`}
+          aria-pressed={i === active}
+          className={cx(
+            'absolute grid place-items-center overflow-hidden rounded-xl border-2 px-1 text-center text-[0.8125rem] leading-tight font-bold transition-colors',
+            i === active ? 'border-accent' : 'border-transparent',
+            empty[i] && !item.defaut && 'bg-black/50 text-white',
+            empty[i] && !item.defaut && i !== active && 'border-dashed border-white/60',
+          )}
+          style={{
+            left: `${(item.x / SIZE) * 100}%`,
+            top: `${(item.y / SIZE) * 100}%`,
+            width: `${(item.w / SIZE) * 100}%`,
+            height: `${(item.h / SIZE) * 100}%`,
+            transform: item.tilt ? `rotate(${item.tilt}deg)` : undefined,
+          }}
+          onClick={() => {
+            play('tap')
+            go(i, true)
+          }}
+        >
+          {empty[i] && !item.defaut && item.nom}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <Stage
+    <BoardStage
+      above={above}
+      board={board}
+      min="min-h-28"
       footer={
         !typing && (
           <div className="flex gap-2.5">
@@ -172,75 +227,6 @@ function Write({ view, me, mode, host, now, send }: Props) {
         )
       }
     >
-      {typing ? (
-        // Clavier ouvert, chaque pixel compte : le dessin et le champ doivent tenir ensemble.
-        <div className="-mt-1 mb-2 flex items-center">
-          {steps}
-          {limited && (
-            <Timer
-              endsAt={view.endsAt}
-              total={view.seconds}
-              now={now}
-              shape="ring"
-              className="ml-1 size-11 text-[0.5625rem]"
-            />
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center">
-            <div className="min-w-0 flex-1">
-              <Head label={`Manche ${view.turn + 1} sur ${view.rounds}`} theme={view.theme}>
-                {limited && (
-                  <Timer endsAt={view.endsAt} total={view.seconds} now={now} className="flex-1" />
-                )}
-              </Head>
-            </div>
-            {host && mode === 'online' && view.swappable && (
-              <IconButton
-                label="Changer d’image"
-                className="-my-2 -mr-2.5 mb-0.5"
-                onClick={() => send({ type: 'passer' })}
-              >
-                <RefreshCw size={21} />
-              </IconButton>
-            )}
-          </div>
-          <p className="mb-2.5 text-center leading-snug text-balance text-ink-2">
-            {limited && view.theme ? <Theme>{view.theme}</Theme> : aide}
-          </p>
-        </>
-      )}
-      <Frame room={typing ? 234 : limited && view.theme ? 398 : 420}>
-        <Meme template={view.template} texts={texts} />
-        {zones.map((item, i) => (
-          <button
-            key={item.nom}
-            type="button"
-            aria-label={`Écrire : ${item.nom}`}
-            aria-pressed={i === active}
-            className={cx(
-              'absolute grid place-items-center overflow-hidden rounded-xl border-2 px-1 text-center text-[0.8125rem] leading-tight font-bold transition-colors',
-              i === active ? 'border-accent' : 'border-transparent',
-              empty[i] && !item.defaut && 'bg-black/50 text-white',
-              empty[i] && !item.defaut && i !== active && 'border-dashed border-white/60',
-            )}
-            style={{
-              left: `${(item.x / SIZE) * 100}%`,
-              top: `${(item.y / SIZE) * 100}%`,
-              width: `${(item.w / SIZE) * 100}%`,
-              height: `${(item.h / SIZE) * 100}%`,
-              transform: item.tilt ? `rotate(${item.tilt}deg)` : undefined,
-            }}
-            onClick={() => {
-              play('tap')
-              go(i, true)
-            }}
-          >
-            {empty[i] && !item.defaut && item.nom}
-          </button>
-        ))}
-      </Frame>
       {!typing && <div className="mt-1.5 mb-0.5 flex min-h-12 items-center">{steps}</div>}
       <div className={cx('shrink-0', typing && 'mt-2')}>
         <WriteBox
@@ -254,13 +240,25 @@ function Write({ view, me, mode, host, now, send }: Props) {
           onChange={change}
         />
       </div>
-    </Stage>
+    </BoardStage>
   )
 }
 
 function Wait({ view, players, me, host, now, send }: Props) {
   return (
-    <Stage
+    <BoardStage
+      above={
+        <Head label={`Manche ${view.turn + 1} sur ${view.rounds}`} theme={view.theme}>
+          {view.endsAt !== null && (
+            <Timer endsAt={view.endsAt} total={view.seconds} now={now} className="flex-1" />
+          )}
+        </Head>
+      }
+      board={
+        <div className="animate-pop">
+          <Meme template={view.template} texts={view.texts} />
+        </div>
+      }
       footer={
         view.done && (
           <Button
@@ -272,21 +270,15 @@ function Wait({ view, players, me, host, now, send }: Props) {
         )
       }
     >
-      <Head label={`Manche ${view.turn + 1} sur ${view.rounds}`} theme={view.theme}>
-        {view.endsAt !== null && (
-          <Timer endsAt={view.endsAt} total={view.seconds} now={now} className="flex-1" />
-        )}
-      </Head>
-      <Frame room={350} className="mb-6 animate-pop">
-        <Meme template={view.template} texts={view.texts} />
-      </Frame>
-      <WaitingFor
-        waiting={view.waiting}
-        players={players}
-        me={me}
-        host={host}
-        onForce={() => send({ type: 'force' })}
-      />
-    </Stage>
+      <div className="mt-5">
+        <WaitingFor
+          waiting={view.waiting}
+          players={players}
+          me={me}
+          host={host}
+          onForce={() => send({ type: 'force' })}
+        />
+      </div>
+    </BoardStage>
   )
 }

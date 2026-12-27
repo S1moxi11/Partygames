@@ -69,8 +69,8 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
     <Button
       tone={trouble ? 'accent' : 'ghost'}
       size={trouble ? 'lg' : 'sm'}
-      className={trouble ? '' : 'px-1! font-medium! text-ink-3!'}
-      icon={<ImageUp size={trouble ? 24 : 18} />}
+      className={trouble ? 'flat:px-3!' : 'px-1! font-medium! text-ink-3!'}
+      icon={<ImageUp className={trouble ? 'size-6' : 'size-4.5'} />}
       onClick={() => picker.current?.click()}
     >
       Importer une photo
@@ -81,7 +81,7 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
       tone={trouble ? 'glass' : 'ghost'}
       size={trouble ? 'md' : 'sm'}
       className={trouble ? '' : 'px-1! font-medium! text-ink-3!'}
-      icon={<Smile size={trouble ? 22 : 18} />}
+      icon={<Smile className={trouble ? 'size-5.5' : 'size-4.5'} />}
       onClick={onAvatar}
     >
       {trouble ? 'Choisir un avatar' : 'Avatar'}
@@ -89,8 +89,16 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
   )
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="relative my-2 aspect-square w-[min(100%,18rem,40vh)] shrink-0 overflow-hidden rounded-full bg-black ring-4 ring-accent">
+    // Téléphone couché : le rond à gauche, les boutons à droite.
+    <div className="flex flex-col items-center flat:flex-row flat:gap-5">
+      <div
+        className={cx(
+          'relative my-2 aspect-square shrink-0 overflow-hidden rounded-full bg-black ring-4 ring-accent',
+          // Sans image à montrer, le rond laisse la place aux boutons.
+          trouble && !shot ? 'w-[min(100%,10rem,26vh)]' : 'w-[min(100%,18rem,40vh)]',
+          'flat:mx-1 flat:w-[min(42%,50vh)]!',
+        )}
+      >
         <video
           ref={video}
           muted
@@ -110,7 +118,7 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
           state !== 'pret' && (
             <span className="absolute inset-0 grid place-items-center text-ink-3">
               {trouble ? (
-                <CameraOff size={54} />
+                <CameraOff className="size-13.5" />
               ) : (
                 <span className="size-12 animate-spin rounded-full border-3 border-white/15 border-t-accent" />
               )}
@@ -118,18 +126,31 @@ function Studio({ onPhoto, onAvatar, queue }: Pick<Props, 'onPhoto' | 'onAvatar'
           )
         )}
       </div>
-      <p role="status" className="my-3 flex min-h-12 items-center text-center text-balance text-ink-2">
-        {shot ? 'On te reconnaît ?' : (trouble ?? 'Ton visage dans le rond, et souris.')}
-      </p>
-
       {/* Hauteur constante : le panneau ne saute pas entre la prise et la validation. */}
-      <div className={cx('flex w-full flex-col gap-2.5', queue && queue.left > 1 ? 'min-h-44' : 'min-h-34')}>
+      <div
+        className={cx(
+          'flex w-full min-w-0 flex-col gap-2.5',
+          queue && queue.left > 1 ? 'min-h-62' : 'min-h-52',
+        )}
+      >
+        <p
+          role="status"
+          className="mt-3 mb-0.5 flex min-h-12 items-center justify-center text-center text-balance text-ink-2 flat:mt-0"
+        >
+          {shot ? 'On te reconnaît ?' : (trouble ?? 'Ton visage dans le rond, et souris.')}
+        </p>
         {shot ? (
           <>
-            <Button size="lg" icon={<Check strokeWidth={3} />} sound="good" onClick={() => onPhoto(shot)}>
+            <Button
+              size="lg"
+              className="flat:px-3!"
+              icon={<Check strokeWidth={3} />}
+              sound="good"
+              onClick={() => onPhoto(shot)}
+            >
               Garder cette photo
             </Button>
-            <Button tone="glass" icon={<RotateCcw size={20} />} onClick={() => setShot(null)}>
+            <Button tone="glass" icon={<RotateCcw className="size-5" />} onClick={() => setShot(null)}>
               Reprendre
             </Button>
           </>

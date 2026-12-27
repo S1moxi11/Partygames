@@ -40,7 +40,7 @@ export function Match(props: Props) {
           view.done && (
             <Button
               tone="ghost"
-              icon={<Pencil size={18} />}
+              icon={<Pencil className="size-4.5" />}
               onClick={() => send({ type: 'associer', guesses, done: false })}
             >
               Revoir mes choix
@@ -83,8 +83,13 @@ export function Match(props: Props) {
           <div
             role="group"
             aria-label="Auteur de la réponse choisie"
-            className="grid gap-1"
-            style={{ gridTemplateColumns: `repeat(${Math.min(6, candidates.length)}, minmax(0, 1fr))` }}
+            className="grid grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-1 flat:grid-cols-[repeat(var(--m),minmax(0,1fr))]"
+            style={
+              {
+                '--n': Math.min(6, candidates.length),
+                '--m': Math.min(4, candidates.length),
+              } as CSSProperties
+            }
           >
             {candidates.map((player) => {
               const used = Object.values(guesses).includes(player.id)

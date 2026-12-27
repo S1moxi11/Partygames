@@ -1,5 +1,5 @@
 import { Clock, Smartphone, Users } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { GameInfo } from '@/games/registry'
 import { cx } from '@/lib/cx'
@@ -21,25 +21,25 @@ export function GameBadges({ game, compact, className }: BadgesProps) {
     <span className={cx('flex flex-wrap', compact ? 'gap-1' : 'gap-1.5', className)}>
       {game.modes.includes('local') && (
         <Badge className={size}>
-          {!compact && <Smartphone size={13} />}1 tel
+          {!compact && <Smartphone className="size-3.25" />}1 tel
         </Badge>
       )}
       {game.modes.includes('online') && (
         <Badge className={size}>
           {!compact && (
             <>
-              <Smartphone size={13} className="-mr-2" />
-              <Smartphone size={13} />
+              <Smartphone className="size-3.25 -mr-2" />
+              <Smartphone className="size-3.25" />
             </>
           )}
           Multi-tel
         </Badge>
       )}
       <Badge className={size}>
-        <Users size={13} /> {game.min} à {game.max}
+        <Users className="size-3.25" /> {game.min} à {game.max}
       </Badge>
       <Badge className={size}>
-        <Clock size={13} /> {game.duration}
+        <Clock className="size-3.25" /> {game.duration}
       </Badge>
     </span>
   )
@@ -59,7 +59,7 @@ export function GameCard({ game, blocked, to, onPick }: CardProps) {
   const common = {
     style: { '--accent': game.accent } as CSSProperties,
     className: cx(
-      'glass relative flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[28px] p-3.5',
+      'glass relative flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[1.75rem] p-3.5',
       'transition-transform duration-100 active:scale-[0.97]',
       blocked && 'opacity-45',
     ),
@@ -89,6 +89,17 @@ export function GameCard({ game, blocked, to, onPick }: CardProps) {
     <button type="button" {...common}>
       {content}
     </button>
+  )
+}
+
+/** Grille des jeux : deux colonnes sur un téléphone, jusqu'à quatre quand il y a la place. */
+export function GameGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-2 gap-3 @min-[34rem]:grid-cols-3 @min-[44rem]:grid-cols-4">
+        {children}
+      </div>
+    </div>
   )
 }
 

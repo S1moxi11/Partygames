@@ -57,7 +57,7 @@ export function LocalSetup() {
       title={game.name}
       actions={
         <IconButton label="Règles" onClick={() => setSheet('regles')}>
-          <BookOpen size={22} />
+          <BookOpen className="size-5.5" />
         </IconButton>
       }
       footer={
@@ -89,7 +89,7 @@ export function LocalSetup() {
             </span>
           )}
         </span>
-        <Pencil size={20} className="text-ink-2" />
+        <Pencil className="size-5 text-ink-2" />
       </button>
 
       <SectionTitle>Réglages</SectionTitle>

@@ -25,7 +25,7 @@ export function UpdateBanner() {
 
   if (!ready || pathname !== '/') return null
   return (
-    <div className="pb-safe absolute inset-x-0 bottom-0 z-30 px-4">
+    <div className="px-safe pb-safe absolute inset-x-0 bottom-0 z-30 mx-auto max-w-[32.5rem]">
       <div className="flex animate-rise items-center gap-3 rounded-3xl border border-white/15 bg-night-3 p-3 pl-4 shadow-[0_12px_40px_rgb(0_0_0/0.6)]">
         <span className="flex-1 font-semibold">Une nouvelle version est prête.</span>
         <Button size="sm" block={false} onClick={() => void updateServiceWorker(true)}>

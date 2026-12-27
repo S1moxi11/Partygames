@@ -23,7 +23,7 @@ function Signature({ author, players }: { author: PlayerId | null; players: Play
     return (
       <span className="flex items-center gap-2 font-semibold">
         <span className="grid size-7 place-items-center rounded-full bg-white/15">
-          <Dices size={17} />
+          <Dices className="size-4.25" />
         </span>
         Le Hasard
       </span>
@@ -70,7 +70,7 @@ export function Verdict({ view, players, me, host, send }: Props) {
             <Avatar player={author} size="lg" className="animate-pop" />
           ) : (
             <span className="grid size-20 animate-pop place-items-center rounded-full bg-white/12">
-              <Dices size={44} />
+              <Dices className="size-11" />
             </span>
           )}
         </div>

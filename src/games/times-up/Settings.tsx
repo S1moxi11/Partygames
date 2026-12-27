@@ -68,7 +68,7 @@ export function Settings({ config, onChange, players }: SettingsProps<TimesUpCon
           <Button
             tone="glass"
             size="sm"
-            icon={<Shuffle size={19} />}
+            icon={<Shuffle className="size-4.75" />}
             onClick={() => set({ teams: dealTeams(shuffle(Math.random, ids), teams.length) })}
           >
             Mélanger les équipes

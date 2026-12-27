@@ -8,12 +8,11 @@ import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
-import { Stage } from '@/ui/layout'
+import { BoardStage } from '@/ui/layout'
 import { Timer } from '@/ui/Timer'
 import { useDeadline } from '@/ui/useDeadline'
 import type { NavalAction, NavalView, ShotView } from './engine'
 import { cellName, cellsOf } from './geometry'
-import { GRID } from './Placement'
 import { describeShots } from './report'
 import { cellStyle, Echo, Hull, Marks, Scope, Sea } from './Sea'
 
@@ -125,71 +124,76 @@ export function Battle(props: Props) {
   const color = (id: PlayerId | null) => (id ? findPlayer(players, id).color : 'var(--accent)')
 
   return (
-    <Stage footer={<Command {...props} {...{ aim, risky, done, radar: scanning, fire }} onRadar={setRadar} />}>
-      <Header view={view} me={me} players={players} now={now} />
-      <Sea
-        size={size}
-        label={aim === null ? 'La mer. Choisis une case.' : `Viseur en ${cellName(aim, size)}`}
-        onPoint={playing && phase !== 'bilan' ? point : undefined}
-        onKey={playing && phase !== 'bilan' ? steer : undefined}
-        className={GRID}
-        overlay={
-          salvo &&
-          view.last.map(({ by, cell }, index) => {
-            const twins = view.last.slice(0, index).filter((shot) => shot.cell === cell).length
-            return (
-              by && (
-                <span
-                  key={by}
-                  className="absolute"
-                  style={{ ...cellStyle(cell, size), translate: `${twins * 55 - 50}% -110%` }}
-                >
-                  <span className="block animate-pop" style={{ animationDelay: `${index * PACE}ms` }}>
-                    <Avatar player={findPlayer(players, by)} size="xs" className="shadow-lg shadow-black" />
-                  </span>
-                </span>
-              )
-            )
-          })
-        }
-      >
-        {view.fleets
-          ? Object.entries(view.fleets).flatMap(([id, ships]) =>
-              ships.map((ship, index) => (
-                <Hull key={`${id}:${index}`} ship={ship} size={size} color={color(id)} />
-              )),
-            )
-          : mine?.ships.map((ship, index) => (
-              <Hull key={index} ship={ship} size={size} color={color(me)} />
-            ))}
-        {view.wrecks.map((ship) => (
-          <Hull key={`${ship.player}:${ship.at}`} ship={ship} size={size} color={color(ship.player)} wreck />
-        ))}
-        {view.radar && <Echo {...view.radar} size={size} />}
-        <Marks
-          marks={marks}
-          last={view.last}
+    <BoardStage
+      footer={
+        <Command {...props} {...{ aim, risky, done, radar: scanning, fire }} onRadar={setRadar} />
+      }
+      above={<Header view={view} me={me} players={players} now={now} />}
+      board={
+        <Sea
           size={size}
-          players={players}
-          pace={view.tempo === 'salve' ? PACE : 0}
-        />
-        {watched && (
-          <Scope cell={watched.cell} radar={watched.radar} size={size} color={color(watched.from)} faint />
-        )}
-        {locked && !done && (
-          <Scope cell={locked.cell} radar={locked.radar} size={size} color="#8a93a8" faint />
-        )}
-        {aim !== null && playing && phase !== 'bilan' && (
-          <Scope
-            cell={aim}
-            radar={scanning}
+          label={aim === null ? 'La mer. Choisis une case.' : `Viseur en ${cellName(aim, size)}`}
+          onPoint={playing && phase !== 'bilan' ? point : undefined}
+          onKey={playing && phase !== 'bilan' ? steer : undefined}
+          overlay={
+            salvo &&
+            view.last.map(({ by, cell }, index) => {
+              const twins = view.last.slice(0, index).filter((shot) => shot.cell === cell).length
+              return (
+                by && (
+                  <span
+                    key={by}
+                    className="absolute"
+                    style={{ ...cellStyle(cell, size), translate: `${twins * 55 - 50}% -110%` }}
+                  >
+                    <span className="block animate-pop" style={{ animationDelay: `${index * PACE}ms` }}>
+                      <Avatar player={findPlayer(players, by)} size="xs" className="shadow-lg shadow-black" />
+                    </span>
+                  </span>
+                )
+              )
+            })
+          }
+        >
+          {view.fleets
+            ? Object.entries(view.fleets).flatMap(([id, ships]) =>
+                ships.map((ship, index) => (
+                  <Hull key={`${id}:${index}`} ship={ship} size={size} color={color(id)} />
+                )),
+              )
+            : mine?.ships.map((ship, index) => (
+                <Hull key={index} ship={ship} size={size} color={color(me)} />
+              ))}
+          {view.wrecks.map((ship) => (
+            <Hull key={`${ship.player}:${ship.at}`} ship={ship} size={size} color={color(ship.player)} wreck />
+          ))}
+          {view.radar && <Echo {...view.radar} size={size} />}
+          <Marks
+            marks={marks}
+            last={view.last}
             size={size}
-            color={risky ? '#ffb020' : scanning ? '#7dffb2' : color(me)}
-            faint={!shooting && !aiming}
+            players={players}
+            pace={view.tempo === 'salve' ? PACE : 0}
           />
-        )}
-      </Sea>
-      <div className="my-2.5 flex flex-col gap-2.5">
+          {watched && (
+            <Scope cell={watched.cell} radar={watched.radar} size={size} color={color(watched.from)} faint />
+          )}
+          {locked && !done && (
+            <Scope cell={locked.cell} radar={locked.radar} size={size} color="#8a93a8" faint />
+          )}
+          {aim !== null && playing && phase !== 'bilan' && (
+            <Scope
+              cell={aim}
+              radar={scanning}
+              size={size}
+              color={risky ? '#ffb020' : scanning ? '#7dffb2' : color(me)}
+              faint={!shooting && !aiming}
+            />
+          )}
+        </Sea>
+      }
+    >
+      <div className="mt-2.5 flex flex-col gap-2.5">
         <Crew view={view} players={players} />
         {/* Les résultats passent devant, le temps de les lire. */}
         <div className={cx(phase === 'bilan' && 'order-first')}>
@@ -197,7 +201,7 @@ export function Battle(props: Props) {
         </div>
       </div>
       {host && mode === 'online' && phase === 'visee' && <Impatient key={view.n} {...props} />}
-    </Stage>
+    </BoardStage>
   )
 }
 
@@ -236,7 +240,7 @@ function Header({ view, me, players, now }: Pick<Props, 'view' | 'me' | 'players
       </div>
       {view.bolts > 0 && (
         <span className="grid size-10 shrink-0 animate-breathe place-items-center rounded-full bg-[#fff04d]/16 text-[#fff04d]">
-          <Zap size={21} className="fill-current" aria-label="Tempête" />
+          <Zap className="size-5.25 fill-current" aria-label="Tempête" />
         </span>
       )}
       {phase !== 'bilan' && (
@@ -279,7 +283,7 @@ function Command({ view, me, mode, host, players, send, aim, risky, done, radar,
   if (mine?.out) {
     return (
       <p className="flex items-center justify-center gap-2 py-3 text-center text-ink-2">
-        <Skull size={20} /> Tu vois toute la mer. Motus !
+        <Skull className="size-5" /> Tu vois toute la mer. Motus !
       </p>
     )
   }
@@ -309,7 +313,7 @@ function Command({ view, me, mode, host, players, send, aim, risky, done, radar,
             onRadar(!radar)
           }}
         >
-          <Radar size={30} />
+          <Radar className="size-7.5" />
         </button>
       )}
       <Button
@@ -403,7 +407,7 @@ function Shooter({ by, players }: { by: PlayerId | null; players: Player[] }) {
   if (by) return <Avatar player={findPlayer(players, by)} size="xs" />
   return (
     <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff04d] text-night">
-      <Zap size={16} className="fill-current" />
+      <Zap className="size-4 fill-current" />
     </span>
   )
 }
@@ -440,7 +444,7 @@ function Crew({ view, players }: { view: NavalView; players: Player[] }) {
                     out ? 'bg-night-3 text-ink-2' : 'bg-good text-night',
                   )}
                 >
-                  {out ? <Skull size={12} /> : <Crosshair size={12} strokeWidth={3} />}
+                  {out ? <Skull className="size-3" /> : <Crosshair className="size-3" strokeWidth={3} />}
                 </span>
               )}
             </span>

@@ -43,7 +43,7 @@ export function GameLoading({ failed, retry }: { failed: boolean; retry(): void 
   if (!failed) return <Spinner label="Chargement du jeu…" />
   return (
     <div className="flex flex-col items-center gap-4 py-10 text-center text-ink-2">
-      <WifiOff size={36} />
+      <WifiOff className="size-9" />
       <p>Le jeu n’a pas pu être téléchargé. Vérifie ta connexion.</p>
       <Button size="sm" block={false} onClick={retry}>
         Réessayer
@@ -80,7 +80,7 @@ export function GameMenu({ game, onStop, onLeave, leaveLabel, children }: MenuPr
             {onStop && (
               <Button
                 tone="glass"
-                icon={<Square size={19} />}
+                icon={<Square className="size-4.75" />}
                 onClick={() => {
                   close()
                   onStop()
@@ -92,7 +92,7 @@ export function GameMenu({ game, onStop, onLeave, leaveLabel, children }: MenuPr
             <Button
               tone="ghost"
               className="text-bad!"
-              icon={<LogOut size={20} />}
+              icon={<LogOut className="size-5" />}
               onClick={() => {
                 close()
                 onLeave()

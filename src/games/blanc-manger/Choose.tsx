@@ -54,7 +54,8 @@ function Hand({ view, players, now, send }: Props) {
       }
     >
       <Head view={view} players={players} now={now} />
-      <div className="sticky top-0 z-10 mb-3">
+      {/* Décalée du fondu qui borde la zone défilante. */}
+      <div className="sticky top-3 z-10 mb-3">
         <BlueCard compact text={view.blue} cards={cards} />
       </div>
       <ul className="grid grid-cols-2 gap-2.5">
@@ -90,13 +91,13 @@ function Hand({ view, players, now, send }: Props) {
           <li className="flex">
             <button
               type="button"
-              className="flex min-h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[20px] border-2 border-dashed border-white/25 p-3 text-center leading-tight font-semibold text-ink-2 active:scale-96"
+              className="flex min-h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[1.25rem] border-2 border-dashed border-white/25 p-3 text-center leading-tight font-semibold text-ink-2 active:scale-96"
               onClick={() => {
                 play('shutter')
                 send({ type: 'echanger' })
               }}
             >
-              <RefreshCw size={20} />
+              <RefreshCw className="size-5" />
               Changer toute ma main
               <span className="text-sm font-medium text-ink-3">Une fois par partie</span>
             </button>

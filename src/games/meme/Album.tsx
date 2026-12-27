@@ -26,24 +26,32 @@ export function MemeCard({
 }) {
   const author = findPlayer(players, meme.author)
   return (
-    <figure className={cx('rounded-[28px] bg-white/7 p-2', className)}>
-      <Meme template={meme.template} texts={meme.texts} className="rounded-[20px]!" />
-      <figcaption className="flex items-center gap-2.5 pt-2 pl-1">
-        <Avatar player={author} size="sm" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg leading-tight font-bold">{author.name}</span>
-          <span className="flex items-center gap-3 text-[0.9375rem] text-ink-2 tabular-nums">
-            {[...NOTES].reverse().map(({ id, nom, Icon }) => (
-              <span key={id} className="flex items-center gap-1">
-                <Icon size={15} aria-label={nom} /> {meme.tally[id]}
-              </span>
-            ))}
-          </span>
+    <figure
+      className={cx(
+        '@container rounded-[1.75rem] bg-white/7 p-2 flat:mx-auto flat:w-full flat:max-w-[calc(var(--pane-h)-3.5rem)]',
+        className,
+      )}
+    >
+      <Meme template={meme.template} texts={meme.texts} className="rounded-[1.25rem]!" />
+      {/* Sur une carte étroite, les votes passent sous le nom, qui garde toute la largeur. */}
+      <figcaption className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 pt-2 pl-1 @min-[17rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+        <Avatar player={author} size="sm" className="@min-[17rem]:row-span-2" />
+        <span className="truncate text-lg leading-tight font-bold">{author.name}</span>
+        <span className="text-right font-bold text-good tabular-nums @min-[17rem]:row-span-2">
+          +{meme.points}
         </span>
-        <span className="font-bold text-good tabular-nums">+{meme.points}</span>
-        <IconButton label={`Enregistrer le mème de ${author.name}`} onClick={onSave}>
-          <Download />
-        </IconButton>
+        <span className="col-span-2 flex items-center gap-3 text-[0.9375rem] text-ink-2 tabular-nums @min-[17rem]:col-span-1 @min-[17rem]:col-start-2 @min-[17rem]:row-start-2">
+          {[...NOTES].reverse().map(({ id, nom, Icon }) => (
+            <span key={id} className="flex items-center gap-1">
+              <Icon className="size-3.75" aria-label={nom} /> {meme.tally[id]}
+            </span>
+          ))}
+        </span>
+        <span className="flex justify-end @min-[17rem]:col-start-4 @min-[17rem]:row-span-2 @min-[17rem]:row-start-1">
+          <IconButton label={`Enregistrer le mème de ${author.name}`} onClick={onSave}>
+            <Download />
+          </IconButton>
+        </span>
       </figcaption>
     </figure>
   )
@@ -127,8 +135,8 @@ function Export({ meme }: { meme: MemeData }) {
   }, [meme])
 
   return (
-    <div className="mx-auto w-full" style={{ maxWidth: 'calc(var(--app-h) * 0.9 - 250px)' }}>
-      <div className="relative">
+    <div className="flex flex-col gap-4 flat:flex-row flat:items-center flat:gap-5">
+      <div className="relative mx-auto w-full max-w-[calc(var(--app-h)*0.9-16rem)] flat:w-[calc(var(--app-h)*0.9-6.5rem)] flat:max-w-none flat:shrink-0">
         <Meme ref={art} template={meme.template} texts={meme.texts} />
         {/* Une vraie image par-dessus : un appui long suffit aussi pour l'enregistrer. */}
         {image && (
@@ -139,18 +147,21 @@ function Export({ meme }: { meme: MemeData }) {
           />
         )}
       </div>
-      <Button
-        size="lg"
-        className="mt-4"
-        icon={<Share />}
-        disabled={!image}
-        onClick={() => image && void saveImage(image.file)}
-      >
-        {failed ? 'Image indisponible' : 'Enregistrer l’image'}
-      </Button>
-      {failed && (
-        <p className="mt-2 text-center text-ink-2">Une capture d’écran fera très bien l’affaire.</p>
-      )}
+      <div className="min-w-0 flex-1">
+        <Button
+          size="lg"
+          icon={<Share />}
+          disabled={!image}
+          onClick={() => image && void saveImage(image.file)}
+        >
+          {failed ? 'Image indisponible' : 'Enregistrer l’image'}
+        </Button>
+        {failed && (
+          <p className="mt-2 text-center text-ink-2">
+            Une capture d’écran fera très bien l’affaire.
+          </p>
+        )}
+      </div>
     </div>
   )
 }

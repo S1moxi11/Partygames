@@ -99,7 +99,7 @@ export function Scanner({ onRead }: Props) {
     <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-black">
       {error ? (
         <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center text-ink-2">
-          <CameraOff size={40} />
+          <CameraOff className="size-10" />
           <p role="alert">{error}</p>
         </div>
       ) : (

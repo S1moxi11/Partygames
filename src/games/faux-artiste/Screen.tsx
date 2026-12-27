@@ -9,10 +9,11 @@ import type { ScreenProps } from '@/games/types'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
+import { useKeyboard } from '@/lib/viewport'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
-import { Badge, Card, SectionTitle, Stage, Title } from '@/ui/layout'
+import { Badge, BoardStage, Card, SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard, WaitingFor } from '@/ui/people'
 import { Peek } from '@/ui/secret'
 import { Timer } from '@/ui/Timer'
@@ -115,15 +116,16 @@ function Turn({ view, me, mode, host, players, send, now, live }: Props) {
   const canDraw = mine && (timed || draft.length === 0)
 
   return (
-    <Stage
+    <BoardStage
       footer={
         mine ? (
           <div className="grid grid-cols-2 gap-2.5">
             <Button
               tone="glass"
               size="lg"
+              className="px-3!"
               disabled={draft.length === 0}
-              icon={<RotateCcw size={21} />}
+              icon={<RotateCcw className="size-5.25" />}
               onClick={() => {
                 setDraft([])
                 sender.clear(0)
@@ -133,6 +135,7 @@ function Turn({ view, me, mode, host, players, send, now, live }: Props) {
             </Button>
             <Button
               size="lg"
+              className="px-3!"
               disabled={draft.length === 0}
               icon={<Check strokeWidth={3} />}
               onClick={() => send({ type: 'tracer', strokes: draft })}
@@ -148,49 +151,55 @@ function Turn({ view, me, mode, host, players, send, now, live }: Props) {
           )
         )
       }
-    >
-      <div className="mb-3 flex items-center gap-3">
-        <Avatar player={artist} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl leading-tight font-extrabold">
-            {mine && mode === 'online' ? 'À toi de dessiner' : artist.name}
-          </h1>
-          <p className="text-ink-2">
-            {timed ? `${view.chrono} secondes de dessin` : 'Un seul trait, puis on passe'}
-          </p>
-        </div>
-        <Badge>
-          {view.turn + 1} / {view.turns}
-        </Badge>
-      </div>
-      {timed && (
-        <div className="mb-3 flex min-h-8 items-center">
-          {view.endsAt === null ? (
-            <p className="w-full text-center text-ink-2">Le chrono part au premier trait.</p>
-          ) : (
-            <Timer endsAt={view.endsAt} total={view.chrono} now={now} className="flex-1" />
+      above={
+        <>
+          <div className="mb-3 flex items-center gap-3">
+            <Avatar player={artist} />
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-2xl leading-tight font-extrabold">
+                {mine && mode === 'online' ? 'À toi de dessiner' : artist.name}
+              </h1>
+              <p className="leading-snug text-ink-2">
+                {timed ? `${view.chrono} secondes de dessin` : 'Un seul trait, puis on passe'}
+              </p>
+            </div>
+            <Badge>
+              {view.turn + 1} / {view.turns}
+            </Badge>
+          </div>
+          {timed && (
+            <div className="mb-3 flex min-h-8 items-center">
+              {view.endsAt === null ? (
+                <p className="w-full text-center text-ink-2">Le chrono part au premier trait.</p>
+              ) : (
+                <Timer endsAt={view.endsAt} total={view.chrono} now={now} className="flex-1" />
+              )}
+            </div>
           )}
-        </div>
-      )}
-      <DrawingPad
-        drawing={sheet}
-        color={artist.color}
-        width={INK}
-        enabled={canDraw}
-        className={cx('mx-auto max-w-[58vh] transition-shadow', mine && 'ring-4 ring-[var(--c)]')}
-        style={{ '--c': artist.color } as CSSProperties}
-        onLive={(stroke) => {
-          if (timed && gesture.current === null && draft.length === 0) send({ type: 'commencer' })
-          gesture.current = stroke
-          sender.draw(draft.length, stroke)
-        }}
-        onStroke={(stroke) => {
-          gesture.current = null
-          sender.commit(draft.length, stroke)
-          setDraft([...draft, stroke])
-        }}
-      />
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        </>
+      }
+      board={
+        <DrawingPad
+          drawing={sheet}
+          color={artist.color}
+          width={INK}
+          enabled={canDraw}
+          className={cx('transition-shadow', mine && 'ring-4 ring-[var(--c)]')}
+          style={{ '--c': artist.color } as CSSProperties}
+          onLive={(stroke) => {
+            if (timed && gesture.current === null && draft.length === 0) send({ type: 'commencer' })
+            gesture.current = stroke
+            sender.draw(draft.length, stroke)
+          }}
+          onStroke={(stroke) => {
+            gesture.current = null
+            sender.commit(draft.length, stroke)
+            setDraft([...draft, stroke])
+          }}
+        />
+      }
+    >
+      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 side:justify-start">
         <Badge>{view.category}</Badge>
         {mode === 'online' && view.mine && (
           <Peek label="Ma carte">
@@ -200,35 +209,27 @@ function Turn({ view, me, mode, host, players, send, now, live }: Props) {
           </Peek>
         )}
       </div>
-    </Stage>
+    </BoardStage>
   )
 }
 
-/** Dessin commun et signature de chaque trait. */
-function Evidence({ view, players, replay }: Pick<Props, 'view' | 'players'> & { replay?: boolean }) {
+/** À qui est chaque couleur du dessin commun. */
+function Signatures({ players }: Pick<Props, 'players'>) {
   return (
-    <div className="flex flex-col items-center gap-3">
-      <DrawingView
-        drawing={view.strokes}
-        replay={replay}
-        className="max-w-[min(100%,38vh)]"
-        label="Le dessin commun"
-      />
-      <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1.5">
-        {players.map((player) => (
-          <li key={player.id} className="flex items-center gap-1.5 text-[0.9375rem] font-semibold">
-            <span className="size-3.5 rounded-full" style={{ background: player.color }} />
-            {player.name}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1.5">
+      {players.map((player) => (
+        <li key={player.id} className="flex items-center gap-1.5 text-[0.9375rem] font-semibold">
+          <span className="size-3.5 rounded-full" style={{ background: player.color }} />
+          {player.name}
+        </li>
+      ))}
+    </ul>
   )
 }
 
 function Ballot({ view, me, mode, host, players, send }: Props) {
   useCue('vote', () => play('turn'))
-  const evidence = <Evidence view={view} players={players} />
+  const evidence = <DrawingView drawing={view.strokes} label="Le dessin commun" />
   if (mode === 'local' && !view.secretVote) {
     return (
       <HandVote
@@ -257,6 +258,7 @@ function Ballot({ view, me, mode, host, players, send }: Props) {
       onVote={(target) => send({ type: 'vote', target })}
       onForce={() => send({ type: 'force' })}
       evidence={evidence}
+      caption={<Signatures players={players} />}
     />
   )
 }
@@ -302,6 +304,7 @@ function Verdict({ view, host, players, send }: Props) {
 function LastChance({ view, me, mode, host, players, send }: Props) {
   const impostor = findPlayer(players, view.impostor)
   const mine = mode === 'local' || me === view.impostor
+  const typing = useKeyboard()
   const { guess } = view
   useCue(guess ? 'reponse' : 'attente', () => {
     play(guess ? (guess.close ? 'good' : 'bad') : 'reveal')
@@ -344,7 +347,8 @@ function LastChance({ view, me, mode, host, players, send }: Props) {
     <Stage
       center
       footer={
-        host && (
+        host &&
+        !typing && (
           <Button tone="ghost" onClick={() => send({ type: 'force' })}>
             Pas de réponse
           </Button>
@@ -398,7 +402,13 @@ function End({ view, host, players, again, exit }: Props) {
           <div className="text-ink-2">Il fallait dessiner</div>
           <BigWord className="mt-1">{view.topic ?? ''}</BigWord>
         </Card>
-        <Evidence view={view} players={players} replay />
+        <DrawingView
+          drawing={view.strokes}
+          replay
+          className="mx-auto mb-3 max-w-[min(100%,38vh)]"
+          label="Le dessin commun"
+        />
+        <Signatures players={players} />
         <SectionTitle>Scores</SectionTitle>
         <ScoreBoard players={players} scores={view.scores} gained={view.gained} />
       </Stage>

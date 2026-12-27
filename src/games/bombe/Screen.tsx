@@ -37,8 +37,7 @@ function Lives({ count, max }: { count: number; max: number }) {
       {Array.from({ length: max }, (_, i) => (
         <Heart
           key={i}
-          size={15}
-          className={i < count ? 'fill-bad text-bad' : 'text-white/20'}
+          className={cx('size-3.75', i < count ? 'fill-bad text-bad' : 'text-white/20')}
           aria-hidden
         />
       ))}
@@ -87,7 +86,7 @@ function Ready(props: Props) {
         )
       }
     >
-      <BombArt level={0} lit={false} className="mx-auto size-44" />
+      <BombArt level={0} lit={false} className="mx-auto size-44 low:size-28" />
       <Title
         sub={
           mode === 'local'
@@ -150,14 +149,14 @@ function Ticking({ view, me, mode, host, players, send }: Props) {
           mine ? (
             <button
               type="button"
-              className="btn-fill flex min-h-28 w-full items-center justify-center gap-3 rounded-[32px] px-5 text-2xl font-extrabold transition-transform [--fill:var(--accent)] active:scale-[0.97]"
+              className="btn-fill flex min-h-28 w-full items-center justify-center gap-3 rounded-4xl px-5 text-2xl font-extrabold transition-transform [--fill:var(--accent)] active:scale-[0.97]"
               onClick={() => {
                 play('good')
                 buzz('good')
                 send({ type: 'passer', from: view.holder })
               }}
             >
-              Passer à {next.name} <ArrowRight size={30} strokeWidth={3} />
+              Passer à {next.name} <ArrowRight className="size-7.5" strokeWidth={3} />
             </button>
           ) : (
             <p className="flex min-h-20 items-center justify-center gap-3 text-lg text-ink-2">
@@ -192,7 +191,7 @@ function Ticking({ view, me, mode, host, players, send }: Props) {
             size="sm"
             block={false}
             className="mt-2"
-            icon={<Shuffle size={18} />}
+            icon={<Shuffle className="size-4.5" />}
             onClick={() => send({ type: 'changer' })}
           >
             Changer de défi
@@ -228,8 +227,8 @@ function Boom(props: Props) {
         }
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="neon text-[4.5rem] leading-none">BOUM</h1>
-          <Avatar player={victim} size="xl" className="my-3" />
+          <h1 className="neon text-[4.5rem] leading-none low:text-[3.25rem]">BOUM</h1>
+          <Avatar player={victim} size="xl" className="my-3 low:my-1" />
           <p className="text-2xl font-extrabold">
             {me === view.holder ? 'C’est pour toi' : `C’est pour ${victim.name}`}
           </p>
@@ -243,7 +242,7 @@ function Boom(props: Props) {
             <p className="text-xl font-bold">{view.dare}</p>
           </Card>
         )}
-        <div className={cx('mt-8', view.dare && 'mt-5')}>
+        <div className={view.dare ? 'mt-5' : 'mt-8 low:mt-5'}>
           <Table {...props} />
         </div>
       </Stage>

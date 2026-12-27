@@ -41,6 +41,10 @@ Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des au
 
 Le portrait est réduit à 192 pixels de côté, 6 à 8 Ko. Il reste dans le téléphone et ne part que vers ceux du salon, une seule fois chacun. Les autres téléphones l’oublient en fermant l’application.
 
+### Tous les écrans
+
+Tout se mesure dans une unité qui suit la taille de l’écran : les proportions restent les mêmes, du téléphone de 320 pixels de large à la tablette posée au milieu de la table. Un dessin, une grille ou un mème prend la place que lui laissent les boutons, jamais l’inverse. Écran couché, il passe à gauche et le reste s’empile à droite.
+
 ### Ambiance « Hot 18+ »
 
 Téléphone Dessiné, Le Faux Artiste et Blanc-Manger Coco ont un paquet coquin, à activer dans les réglages de la partie. Il est éteint au départ. Dans Blanc-Manger Coco, les cartes qui parlent de famille, d’enfance ou d’animaux quittent le jeu dès qu’il est allumé.

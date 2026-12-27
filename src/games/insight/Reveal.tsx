@@ -211,7 +211,7 @@ function Portrait(props: Props) {
                   <span className="truncate">{findPlayer(players, author).name}</span>
                   {best && (
                     <span className="flex items-center gap-1 font-bold text-accent">
-                      <Heart size={15} className="fill-current" /> +{POINTS.portrait}
+                      <Heart className="size-3.75 fill-current" /> +{POINTS.portrait}
                     </span>
                   )}
                 </span>
@@ -261,7 +261,7 @@ function Chosen(props: Props) {
             <span className="min-w-0 flex-1">
               <PlayerTag player={findPlayer(players, voter)} />
             </span>
-            <ChevronRight size={18} className="shrink-0 text-ink-3" />
+            <ChevronRight className="size-4.5 shrink-0 text-ink-3" />
             <span className="flex min-w-0 flex-1 justify-end">
               <PlayerTag player={findPlayer(players, target)} />
             </span>

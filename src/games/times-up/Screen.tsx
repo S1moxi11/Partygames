@@ -54,8 +54,8 @@ function Scores({ view, detail = false }: { view: TimesUpView; detail?: boolean 
           )}
         >
           <span className="size-3.5 shrink-0 rounded-full bg-[var(--c)]" />
-          <span className="min-w-0 flex-1 truncate font-semibold">{team.name}</span>
-          {view.phase === 'fin' && team.total === best && <Crown size={20} className="text-warn" />}
+          <span className="min-w-0 flex-1 leading-tight font-semibold">{team.name}</span>
+          {view.phase === 'fin' && team.total === best && <Crown className="size-5 text-warn" />}
           {detail && (
             <span className="text-ink-3 tabular-nums">
               {team.points.slice(0, view.stage + 1).join(' + ')}
@@ -131,7 +131,8 @@ function Turn({ view, now, send }: Props) {
   }
 
   return (
-    <div className="px-safe pb-safe flex min-h-0 flex-1 flex-col gap-3 pt-1">
+    // Téléphone couché : la carte à gauche, les deux grands boutons sous le pouce droit.
+    <div className="px-safe pb-safe flex min-h-0 flex-1 flex-col gap-3 pt-1 flat:grid flat:grid-cols-[minmax(0,1fr)_13rem] flat:grid-rows-[auto_auto_minmax(0,1fr)] flat:gap-y-2">
       <div className="flex items-center gap-2">
         {paused ? (
           <span className="flex-1 text-center text-xl font-bold">
@@ -174,13 +175,15 @@ function Turn({ view, now, send }: Props) {
             animate="center"
             exit="exit"
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[36px] border border-white/20 bg-[linear-gradient(165deg,var(--color-night-3),var(--color-night-2))] p-6 text-center shadow-[0_24px_60px_-30px_var(--accent)]"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[2.25rem] border border-white/20 bg-[linear-gradient(165deg,var(--color-night-3),var(--color-night-2))] p-6 text-center shadow-[0_24px_60px_-30px_var(--accent)]"
           >
             {paused ? (
               <span className="text-2xl font-bold text-ink-2">Carte cachée</span>
             ) : (
               <>
-                <BigWord className="text-[clamp(2.2rem,12vw,3.4rem)]!">{view.card?.text ?? ''}</BigWord>
+                <BigWord className="text-[clamp(2.2rem,12vw,3.4rem)]! flat:text-[2.6rem]!">
+                  {view.card?.text ?? ''}
+                </BigWord>
                 <span className="text-lg text-ink-3">{view.card?.theme}</span>
               </>
             )}
@@ -188,7 +191,7 @@ function Turn({ view, now, send }: Props) {
         </AnimatePresence>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 flat:col-start-2 flat:row-span-3 flat:row-start-1 flat:grid-cols-1">
         {(
           [
             { found: false, label: 'Passer', tone: '[--fill:var(--color-warn)]', Icon: SkipForward },
@@ -200,13 +203,13 @@ function Turn({ view, now, send }: Props) {
             type="button"
             disabled={paused}
             className={cx(
-              'btn-fill flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-[32px] text-2xl font-extrabold',
+              'btn-fill flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-4xl text-2xl font-extrabold',
               'transition-transform active:scale-95',
               tone,
             )}
             onClick={() => answer(found)}
           >
-            <Icon size={38} strokeWidth={3} />
+            <Icon className="size-9.5" strokeWidth={3} />
             {label}
           </button>
         ))}

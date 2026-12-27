@@ -3,7 +3,7 @@ import type { PlayMode, Player, PlayerId } from '@/core/engine'
 import { findPlayer } from '@/core/players'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
-import { Stage, Title } from './layout'
+import { BoardStage, Stage, Title } from './layout'
 import { PlayerPicker, WaitingFor } from './people'
 
 interface SecretVoteProps {
@@ -21,10 +21,38 @@ interface SecretVoteProps {
   host: boolean
   onVote(target: PlayerId): void
   onForce(): void
-  /** Pièce à conviction, au-dessus de la grille. */
+  /** Pièce à conviction, carrée, au-dessus de la grille, où chacun a sa couleur. */
   evidence?: ReactNode
+  /** Sa légende, une fois la grille partie. */
+  caption?: ReactNode
   /** Rappels ou actions sous la grille. */
   children?: ReactNode
+}
+
+/** Écran de vote, avec ou sans pièce à conviction. */
+function Booth({
+  title,
+  evidence,
+  footer,
+  children,
+}: Pick<SecretVoteProps, 'evidence' | 'children'> & {
+  title: ReactNode
+  footer: ReactNode
+}) {
+  if (!evidence) {
+    return (
+      <Stage footer={footer}>
+        {title}
+        {children}
+      </Stage>
+    )
+  }
+  return (
+    // Elle rétrécit pour laisser les visages visibles, mais reste lisible.
+    <BoardStage footer={footer} above={title} board={evidence} min="min-h-36" max="max-h-80">
+      <div className="mt-3.5">{children}</div>
+    </BoardStage>
+  )
 }
 
 /** Vote secret : on choisit, on confirme, puis on attend les autres. */
@@ -42,6 +70,7 @@ export function SecretVote({
   onVote,
   onForce,
   evidence,
+  caption,
   children,
 }: SecretVoteProps) {
   const [choice, setChoice] = useState<PlayerId | null>(null)
@@ -76,14 +105,25 @@ export function SecretVote({
           onForce={onForce}
           label="On attend le vote de"
         />
-        {evidence && <div className="mt-6">{evidence}</div>}
+        {evidence && (
+          <div className="mt-6">
+            <div className="mx-auto mb-3 max-w-[min(100%,38vh)]">{evidence}</div>
+            {caption}
+          </div>
+        )}
         {children}
       </Stage>
     )
   }
 
   return (
-    <Stage
+    <Booth
+      title={
+        <Title sub={sub ?? (mode === 'local' ? 'Personne ne verra ton choix.' : undefined)}>
+          {title}
+        </Title>
+      }
+      evidence={evidence}
       footer={
         <Button
           size="lg"
@@ -98,15 +138,14 @@ export function SecretVote({
         </Button>
       }
     >
-      <Title sub={sub ?? (mode === 'local' ? 'Personne ne verra ton choix.' : undefined)}>{title}</Title>
-      {evidence && <div className="mb-4">{evidence}</div>}
       <PlayerPicker
         players={candidates.filter((player) => player.id !== me)}
         selected={choice ? [choice] : []}
         onPick={setChoice}
+        tinted={Boolean(evidence)}
       />
       {children}
-    </Stage>
+    </Booth>
   )
 }
 
@@ -140,7 +179,9 @@ export function HandVote({
     else setPicked(multiple ? [...picked, id] : [id])
   }
   return (
-    <Stage
+    <Booth
+      title={<Title sub={sub}>{title}</Title>}
+      evidence={evidence}
       footer={
         <>
           <Button size="lg" disabled={picked.length === 0} onClick={() => onConfirm(picked)}>
@@ -154,10 +195,13 @@ export function HandVote({
         </>
       }
     >
-      <Title sub={sub}>{title}</Title>
-      {evidence && <div className="mb-4">{evidence}</div>}
-      <PlayerPicker players={candidates} selected={picked} onPick={toggle} />
-    </Stage>
+      <PlayerPicker
+        players={candidates}
+        selected={picked}
+        onPick={toggle}
+        tinted={Boolean(evidence)}
+      />
+    </Booth>
   )
 }
 

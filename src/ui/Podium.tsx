@@ -61,7 +61,9 @@ export function Podium({ players, scores }: Props) {
               style={{ '--c': color, animationDelay: `${delay}ms` } as CSSProperties}
             >
               <Avatar player={player} size="lg" className={face} />
-              <span className="mt-2 w-full truncate text-center font-bold">{player.name}</span>
+              <span className="mt-2 w-full truncate text-center font-bold max-[350px]:text-[0.8125rem] max-[350px]:tracking-tight">
+                {player.name}
+              </span>
               <span className="mb-2 text-sm text-ink-2 tabular-nums">
                 {score(id)} {score(id) > 1 ? 'points' : 'point'}
               </span>

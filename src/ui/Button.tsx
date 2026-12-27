@@ -17,8 +17,8 @@ const TONES = {
 
 const SIZES = {
   sm: 'min-h-12 rounded-2xl px-4 text-base',
-  md: 'min-h-14 rounded-[20px] px-5 text-lg',
-  lg: 'min-h-17 rounded-3xl px-6 text-xl',
+  md: 'min-h-14 rounded-[1.25rem] px-5 text-lg',
+  lg: 'min-h-17 rounded-3xl px-6 text-xl low:min-h-15 flat:min-h-13',
 } as const
 
 interface Look {

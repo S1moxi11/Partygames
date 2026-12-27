@@ -16,7 +16,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="backdrop fixed inset-x-0 top-0 h-(--app-h) translate-y-(--app-y) overflow-hidden">
-        <div className="relative mx-auto h-full max-w-[520px]">
+        <div className="relative mx-auto h-full max-w-[32.5rem] has-data-wide:max-w-[64rem] flat:max-w-none vast:has-data-board:max-w-[64rem]">
           <Routes>
             <Route index element={<Home />} />
             <Route path="jeu/:id" element={<Game />} />

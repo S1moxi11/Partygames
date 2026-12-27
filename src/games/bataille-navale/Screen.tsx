@@ -7,7 +7,7 @@ import { play } from '@/lib/sound'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
-import { SectionTitle, Stage, Title } from '@/ui/layout'
+import { BoardStage, SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard } from '@/ui/people'
 import { useCue } from '@/ui/useCue'
 import { Battle } from './Battle'
@@ -31,11 +31,19 @@ export function Screen(props: Props) {
 }
 
 /** La mer découverte : toutes les flottes, et tout ce qui leur est tombé dessus. */
-function Chart({ view, players }: { view: NavalView; players: Player[] }) {
+function Chart({
+  view,
+  players,
+  className,
+}: {
+  view: NavalView
+  players: Player[]
+  className?: string
+}) {
   const { size, wrecks } = view
   const sunk = new Set(wrecks.map((ship) => `${ship.player}:${ship.at}:${ship.down}`))
   return (
-    <Sea size={size} label="La mer, flottes découvertes" className="max-w-80">
+    <Sea size={size} label="La mer, flottes découvertes" className={className}>
       {Object.entries(view.fleets ?? {}).flatMap(([id, ships]) =>
         ships.map((ship) => {
           const key = `${id}:${ship.at}:${ship.down}`
@@ -65,7 +73,13 @@ function Interlude({ view, players, host, send }: Props) {
     buzz('good')
   })
   return (
-    <Stage
+    <BoardStage
+      above={
+        <Title sub={`${loser.name} rejoint les poissons.`}>{champion.name} remporte le duel</Title>
+      }
+      board={<Chart view={view} players={players} />}
+      min="min-h-44"
+      max="max-h-80"
       footer={
         host && (
           <Button size="lg" icon={<Swords />} onClick={() => send({ type: 'suite' })}>
@@ -74,17 +88,15 @@ function Interlude({ view, players, host, send }: Props) {
         )
       }
     >
-      <Title sub={`${loser.name} rejoint les poissons.`}>{champion.name} remporte le duel</Title>
-      <Chart view={view} players={players} />
       <SectionTitle aside={`${index + 1} sur ${total}`}>
         {index + 1 === total ? 'La finale' : 'Prochain duel'}
       </SectionTitle>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <Rival player={findPlayer(players, next[0]!)} />
-        <Swords size={30} className="text-accent" />
+        <Swords className="size-7.5 text-accent" />
         <Rival player={findPlayer(players, next[1]!)} />
       </div>
-    </Stage>
+    </BoardStage>
   )
 }
 
@@ -135,7 +147,7 @@ function End({ view, players, host, again, exit }: Props) {
           })}
         </ol>
         <SectionTitle>La mer, vue d’en haut</SectionTitle>
-        <Chart view={view} players={players} />
+        <Chart view={view} players={players} className="max-w-80" />
         {view.round > 1 && (
           <>
             <SectionTitle>Scores de la soirée</SectionTitle>
@@ -172,7 +184,7 @@ function Sailor({ id, rank, view, players }: SailorProps) {
           {shots > 0 ? `${hits} sur ${shots} au but` : 'Pas un tir'}
           {sunk > 0 && (
             <>
-              , <Skull size={15} aria-hidden /> {sunk}
+              , <Skull className="size-3.75" aria-hidden /> {sunk}
               <span className="sr-only"> {sunk > 1 ? 'bateaux coulés' : 'bateau coulé'}</span>
             </>
           )}

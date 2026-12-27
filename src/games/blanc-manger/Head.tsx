@@ -20,7 +20,7 @@ export function Head({ view, players, now }: Props) {
         )}
       </span>
       <span className="flex min-w-0 shrink items-center gap-1.5 font-semibold">
-        <Crown size={17} className="shrink-0 text-warn" aria-label="Maître" />
+        <Crown className="size-4.25 shrink-0 text-warn" aria-label="Maître" />
         <Avatar player={master} size="xs" />
         <span className="truncate">{master.name}</span>
       </span>

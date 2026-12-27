@@ -71,7 +71,7 @@ export function Read({ view, players, me, mode, host, now, send }: Props) {
       }
     >
       <Head view={view} players={players} now={now} />
-      <div className="sticky top-0 z-10 mb-3">
+      <div className="sticky top-3 z-10 mb-3">
         <BlueCard
           key={focus}
           text={view.blue}
@@ -95,7 +95,7 @@ export function Read({ view, players, me, mode, host, now, send }: Props) {
               aria-pressed={focus === index}
               aria-label={cards ? undefined : `Retourner la réponse ${index + 1}`}
               className={cx(
-                'relative flex w-full rounded-[20px] transition-[transform,box-shadow] enabled:active:scale-96',
+                'relative flex w-full rounded-[1.25rem] transition-[transform,box-shadow] enabled:active:scale-96',
                 focus === index && 'ring-4 ring-[#5b93ff]',
               )}
               onClick={() => {

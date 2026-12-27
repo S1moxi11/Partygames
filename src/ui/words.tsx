@@ -100,7 +100,7 @@ export function WriteBox({
       aria-label={label}
       autoCapitalize="sentences"
       enterKeyHint={onNext ? 'next' : 'done'}
-      className="w-full resize-none rounded-3xl border border-white/20 bg-black/35 px-5 py-4 text-[1.35rem] leading-snug font-bold placeholder:font-medium placeholder:text-ink-3 focus:border-accent focus:outline-none"
+      className="w-full resize-none rounded-3xl border border-white/20 bg-black/35 px-5 py-4 text-[1.35rem] leading-snug font-bold placeholder:font-medium placeholder:text-ink-3 focus:border-accent focus:outline-none low:max-h-[5.875rem]"
       onChange={(event) => onChange(event.target.value.replace(/\n/g, ' '))}
       onKeyDown={(event) => {
         if (event.key !== 'Enter') return
@@ -125,7 +125,9 @@ export function GuessForm({ placeholder, maxLength, submit, onSubmit }: GuessFor
   const ready = text.trim().length > 0
   return (
     <form
-      className="flex w-full flex-col gap-3"
+      // Clavier ouvert, le bouton reste visible sous le champ.
+      data-reveal
+      className="flex w-full scroll-my-4 flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         if (!ready) return
@@ -151,7 +153,7 @@ export function GuessForm({ placeholder, maxLength, submit, onSubmit }: GuessFor
       <button
         type="submit"
         disabled={!ready}
-        className="btn-fill min-h-14 rounded-[20px] text-lg font-bold transition-transform [--fill:var(--accent)] active:scale-[0.97]"
+        className="btn-fill min-h-14 rounded-[1.25rem] text-lg font-bold transition-transform [--fill:var(--accent)] active:scale-[0.97]"
       >
         {submit}
       </button>

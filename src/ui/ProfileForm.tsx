@@ -63,12 +63,12 @@ export function ProfileForm({
               <>
                 <Avatar player={value} size="lg" />
                 <span className="absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-accent text-night ring-3 ring-night">
-                  <Camera size={17} strokeWidth={2.5} />
+                  <Camera className="size-4.25" strokeWidth={2.5} />
                 </span>
               </>
             ) : (
               <span className="grid size-20 place-items-center rounded-full border-2 border-dashed border-accent bg-accent/12 text-accent">
-                <Camera size={32} className="animate-breathe" />
+                <Camera className="size-8 animate-breathe" />
               </span>
             )}
           </button>

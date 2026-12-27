@@ -69,7 +69,7 @@ function Dawn({ view, me, players, host, send }: Props) {
         </RoleFace>
       ) : (
         <>
-          <Sunrise size={72} className="text-warn" />
+          <Sunrise className="size-18 text-warn" />
           <span className="mt-5 text-xl leading-snug font-semibold">{dawn.text}</span>
         </>
       )}
@@ -122,11 +122,11 @@ function Debate({ view, host, now, send }: Props) {
         total={view.minutes * 60}
         now={now}
         shape="ring"
-        className="mx-auto size-52 text-3xl"
+        className="mx-auto size-52 text-3xl low:size-36 low:text-xl"
       />
       <p
         key={hint}
-        className="mx-auto my-7 flex min-h-16 max-w-[30ch] animate-rise items-center text-center text-xl leading-snug font-semibold"
+        className="mx-auto my-7 flex min-h-16 max-w-[30ch] animate-rise items-center text-center text-xl leading-snug font-semibold low:my-3"
       >
         {view.hints[hint % Math.max(1, view.hints.length)]}
       </p>

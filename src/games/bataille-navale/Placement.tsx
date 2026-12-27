@@ -6,7 +6,7 @@ import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 import { Button } from '@/ui/Button'
-import { Stage, Title } from '@/ui/layout'
+import { BoardStage, Stage, Title } from '@/ui/layout'
 import { WaitingFor } from '@/ui/people'
 import type { NavalAction, NavalView } from './engine'
 import {
@@ -22,9 +22,6 @@ import {
 import { Hull, Sea } from './Sea'
 
 type Props = ScreenProps<NavalView, NavalAction>
-
-/** Largeur de la grille : le bouton de validation reste visible sur les petits écrans. */
-export const GRID = 'max-w-[max(17rem,calc(var(--app-h)-22.5rem))]'
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
@@ -199,7 +196,7 @@ export function Placement(props: Props) {
   const bad = drag !== null && drag.moved && clash(drag.index, drag.ship)
 
   return (
-    <Stage
+    <BoardStage
       footer={
         <Button
           size="lg"
@@ -210,28 +207,31 @@ export function Placement(props: Props) {
           Flotte prête
         </Button>
       }
+      above={
+        <div className="mb-3 text-center">
+          <h1 className="text-2xl font-extrabold">Place ta flotte</h1>
+          <p className="text-ink-2">Fais glisser un bateau. Touche-le pour le tourner.</p>
+        </div>
+      }
+      board={
+        <Sea
+          size={size}
+          label="Ta flotte. Flèches pour déplacer le bateau choisi, Entrée pour le tourner."
+          onPoint={point}
+          onKey={steer}
+        >
+          {shown.map((ship, index) => (
+            <Hull
+              key={index}
+              ship={ship}
+              size={size}
+              color={bad && drag.index === index ? '#ff5d6c' : color}
+              picked={picked === index}
+            />
+          ))}
+        </Sea>
+      }
     >
-      <div className="mb-3 text-center">
-        <h1 className="text-2xl font-extrabold">Place ta flotte</h1>
-        <p className="text-ink-2">Fais glisser un bateau. Touche-le pour le tourner.</p>
-      </div>
-      <Sea
-        size={size}
-        label="Ta flotte. Flèches pour déplacer le bateau choisi, Entrée pour le tourner."
-        onPoint={point}
-        onKey={steer}
-        className={GRID}
-      >
-        {shown.map((ship, index) => (
-          <Hull
-            key={index}
-            ship={ship}
-            size={size}
-            color={bad && drag.index === index ? '#ff5d6c' : color}
-            picked={picked === index}
-          />
-        ))}
-      </Sea>
       <p
         role="status"
         className={cx('my-2 text-center font-semibold', bad ? 'text-bad' : 'text-transparent')}
@@ -241,7 +241,8 @@ export function Placement(props: Props) {
       <div className="grid grid-cols-2 gap-2.5">
         <Button
           tone="glass"
-          icon={<Dices size={21} />}
+          className="px-3!"
+          icon={<Dices className="size-5.25" />}
           sound="flip"
           onClick={() => commit(randomFleet(Math.random, view.lengths, size))}
         >
@@ -249,13 +250,14 @@ export function Placement(props: Props) {
         </Button>
         <Button
           tone="glass"
-          icon={<RotateCw size={20} />}
+          className="px-3!"
+          icon={<RotateCw className="size-5" />}
           sound={null}
           onClick={() => rotate(picked, Math.floor(fleet[picked]!.len / 2))}
         >
           Tourner
         </Button>
       </div>
-    </Stage>
+    </BoardStage>
   )
 }

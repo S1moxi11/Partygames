@@ -78,7 +78,7 @@ function Ballot({ view, me, host, players, send }: Props) {
           tone="ghost"
           size="sm"
           className="mt-4"
-          icon={<SkipForward size={18} />}
+          icon={<SkipForward className="size-4.5" />}
           onClick={() => send({ type: 'suivante' })}
         >
           Passer cette question
@@ -135,7 +135,7 @@ function Pointing({ view, players, send }: Props) {
           </Button>
           <Button
             tone="ghost"
-            icon={<SkipForward size={19} />}
+            icon={<SkipForward className="size-4.75" />}
             onClick={() => send({ type: 'suivante' })}
           >
             Passer

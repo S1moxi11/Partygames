@@ -40,6 +40,8 @@ export function trackViewport(): void {
   const { style } = document.documentElement
   let width = 0
   let tallest = 0
+  /** Hauteur laissée par le clavier ouvert, 0 quand il est rangé. */
+  let left = 0
 
   const set = (name: string, value: string | null) => {
     if (value === null) style.removeProperty(name)
@@ -64,9 +66,14 @@ export function trackViewport(): void {
     // La page ne défile jamais, mais iOS la laisse parfois décalée, après le clavier surtout.
     if (!open && window.scrollY !== 0) window.scrollTo(0, 0)
 
-    if (open === typing) return
-    typing = open
-    for (const notify of listeners) notify()
+    const before = left
+    left = open ? view.height : 0
+    if (open !== typing) {
+      typing = open
+      for (const notify of listeners) notify()
+    }
+    // La page vient de rétrécir : le champ actif a pu passer sous le clavier.
+    if (open && left !== before) requestAnimationFrame(reveal)
   }
 
   const measure = isIphone() && isStandalone() ? createProbe(() => apply()) : null
@@ -77,6 +84,13 @@ export function trackViewport(): void {
   // Passer d'un champ à l'autre ne redimensionne pas toujours la fenêtre.
   document.addEventListener('focusin', apply)
   document.addEventListener('focusout', () => setTimeout(apply, 60))
+}
+
+/** Ramène à l'écran le champ actif, ou l'ensemble `data-reveal` dont il fait partie. */
+function reveal(): void {
+  const field = document.activeElement
+  const target = field?.closest('[data-reveal]') ?? field
+  target?.scrollIntoView({ block: 'nearest' })
 }
 
 function subscribe(notify: () => void): () => void {

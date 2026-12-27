@@ -6,9 +6,10 @@ import { FIRST_BRUSH, Toolbar } from '@/canvas/Toolbar'
 import type { Drawing } from '@/canvas/strokes'
 import { pick } from '@/core/random'
 import type { ScreenProps } from '@/games/types'
+import { cx } from '@/lib/cx'
 import { useKeyboard } from '@/lib/viewport'
 import { Button } from '@/ui/Button'
-import { Badge, Stage, Title } from '@/ui/layout'
+import { Badge, BoardStage, Stage, Title } from '@/ui/layout'
 import { WaitingFor } from '@/ui/people'
 import { Timer } from '@/ui/Timer'
 import { useDeadline } from '@/ui/useDeadline'
@@ -57,7 +58,7 @@ export function Work(props: Props) {
 
 function Head({ view, now }: Pick<Props, 'view' | 'now'>) {
   return (
-    <div className="mb-3 flex min-h-8 items-center gap-3">
+    <div className="mb-3 flex min-h-8 items-center gap-3 flat:mb-1.5">
       <Badge>
         Étape {view.step + 1} sur {view.steps}
       </Badge>
@@ -92,36 +93,33 @@ function Write(props: Props) {
   }
   useDeadline(view.endsAt, now, submit)
 
-  return (
-    <Stage
-      footer={
-        !typing && (
-          <Button
-            size="lg"
-            icon={<Check strokeWidth={3} />}
-            disabled={!draft.value.trim()}
-            onClick={submit}
-          >
-            Terminé
-          </Button>
-        )
-      }
+  const footer = !typing && (
+    <Button
+      size="lg"
+      icon={<Check strokeWidth={3} />}
+      disabled={!draft.value.trim()}
+      onClick={submit}
     >
+      Terminé
+    </Button>
+  )
+  const above = (
+    <>
       <Head view={view} now={now} />
-      <h1 className="mb-3 text-center text-2xl font-extrabold">
-        {art
-          ? 'Décris ce dessin'
-          : view.ambiance === 'hot'
-            ? 'Écris une phrase osée'
-            : 'Écris une phrase absurde'}
-      </h1>
-      {art && (
-        <DrawingView
-          drawing={art}
-          className="mx-auto mb-4 max-w-[max(8rem,min(42vh,calc(var(--app-h)-21rem)))]"
-          label="Dessin à décrire"
-        />
+      {/* Clavier ouvert, la place du titre revient au dessin. */}
+      {!(art && typing) && (
+        <h1 className="mb-3 text-center text-2xl font-extrabold">
+          {art
+            ? 'Décris ce dessin'
+            : view.ambiance === 'hot'
+              ? 'Écris une phrase osée'
+              : 'Écris une phrase absurde'}
+        </h1>
       )}
+    </>
+  )
+  const field = (
+    <>
       <WriteBox
         value={draft.value}
         maxLength={TEXT_MAX}
@@ -135,7 +133,9 @@ function Write(props: Props) {
         label={art ? 'Description du dessin' : 'Phrase de départ'}
         onChange={draft.change}
       />
-      <div className="mt-2 flex min-h-12 items-center justify-between px-1 text-ink-3">
+      <div
+        className={cx('mt-2 flex items-center justify-between px-1 text-ink-3', !art && 'min-h-12')}
+      >
         {art ? (
           <span />
         ) : (
@@ -143,8 +143,8 @@ function Write(props: Props) {
             tone="ghost"
             size="sm"
             block={false}
-            className="-ml-3"
-            icon={<Lightbulb size={20} />}
+            className="-ml-3 flat:ml-0"
+            icon={<Lightbulb className="size-5" />}
             onClick={() => draft.change(pick(Math.random, sentencesFor(view.ambiance)))}
           >
             Une idée ?
@@ -154,7 +154,28 @@ function Write(props: Props) {
           {draft.value.length} / {TEXT_MAX}
         </span>
       </div>
-    </Stage>
+    </>
+  )
+
+  if (!art) {
+    return (
+      <Stage footer={footer}>
+        {above}
+        {field}
+      </Stage>
+    )
+  }
+  return (
+    // Clavier ouvert, le dessin rétrécit : on le voit en écrivant.
+    <BoardStage
+      footer={footer}
+      above={above}
+      board={<DrawingView drawing={art} label="Dessin à décrire" />}
+      min="min-h-30"
+      max="max-h-96"
+    >
+      <div className="mt-3">{field}</div>
+    </BoardStage>
   )
 }
 
@@ -179,44 +200,47 @@ function Draw(props: Props) {
   useDeadline(view.endsAt, now, submit)
 
   return (
-    <Stage
-      className="gap-3"
-      footer={
-        <Button
-          size="lg"
-          icon={<Check strokeWidth={3} />}
-          disabled={draft.value.length === 0}
-          onClick={submit}
-        >
-          Terminé
-        </Button>
+    <BoardStage
+      above={
+        <>
+          <Head view={view} now={now} />
+          <p className="mb-3 text-center text-[1.35rem] leading-snug font-extrabold break-words flat:mb-0 flat:text-[1.1rem] flat:leading-tight">
+            {text || 'Personne n’a rien écrit : dessine ce que tu veux'}
+          </p>
+        </>
       }
-    >
-      <div>
-        <Head view={view} now={now} />
-        <p className="text-center text-[1.35rem] leading-snug font-extrabold break-words">
-          {text || 'Personne n’a rien écrit : dessine ce que tu veux'}
-        </p>
-      </div>
-      <DrawingPad
-        drawing={draft.value}
-        color={brush.color}
-        width={brush.width}
-        enabled
-        className="mx-auto max-w-[max(16rem,calc(var(--app-h)-27.5rem))]"
-        onLive={(stroke) => (gesture.current = stroke)}
-        onStroke={(stroke) => {
-          gesture.current = null
-          draft.change([...draft.value, stroke])
-        }}
-      />
-      <Toolbar
-        brush={brush}
-        onBrush={setBrush}
-        canUndo={draft.value.length > 0}
-        onUndo={() => draft.change(draft.value.slice(0, -1))}
-        onClear={() => draft.change([])}
-      />
-    </Stage>
+      board={
+        <DrawingPad
+          drawing={draft.value}
+          color={brush.color}
+          width={brush.width}
+          enabled
+          onLive={(stroke) => (gesture.current = stroke)}
+          onStroke={(stroke) => {
+            gesture.current = null
+            draft.change([...draft.value, stroke])
+          }}
+        />
+      }
+      footer={
+        <Toolbar
+          brush={brush}
+          onBrush={setBrush}
+          canUndo={draft.value.length > 0}
+          onUndo={() => draft.change(draft.value.slice(0, -1))}
+          onClear={() => draft.change([])}
+        >
+          <Button
+            size="lg"
+            icon={<Check strokeWidth={3} />}
+            disabled={draft.value.length === 0}
+            onClick={submit}
+          >
+            Terminé
+          </Button>
+        </Toolbar>
+      }
+      min="min-h-40"
+    />
   )
 }

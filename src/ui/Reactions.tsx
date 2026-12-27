@@ -63,7 +63,7 @@ export function Reactions({ live, players, me }: Props) {
           </span>
         ))}
       </div>
-      <div role="group" aria-label="Réagir" className="grid grid-cols-6">
+      <div role="group" aria-label="Réagir" className="grid grid-cols-6 flat:grid-cols-3">
         {EMOJIS.map((emoji, index) => (
           <button
             key={emoji}

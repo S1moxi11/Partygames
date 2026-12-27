@@ -16,48 +16,70 @@ interface PickerProps {
   disabled?: readonly PlayerId[]
   /** Détail sous le nom. */
   detail?(id: PlayerId): ReactNode
+  /** Chaque case prend la couleur de la personne : elle sert de légende. */
+  tinted?: boolean
 }
 
 /** Grille de visages : on touche une personne pour la désigner. */
-export function PlayerPicker({ players, selected, onPick, disabled = [], detail }: PickerProps) {
+export function PlayerPicker({
+  players,
+  selected,
+  onPick,
+  disabled = [],
+  detail,
+  tinted,
+}: PickerProps) {
   const roomy = players.length <= 4
   return (
-    <div className={cx('grid gap-2.5', roomy ? 'grid-cols-2' : 'grid-cols-3')}>
-      {players.map((player) => {
-        const on = selected.includes(player.id)
-        return (
-          <button
-            key={player.id}
-            type="button"
-            aria-pressed={on}
-            disabled={disabled.includes(player.id)}
-            style={{ '--c': player.color } as CSSProperties}
-            className={cx(
-              'relative flex min-h-28 min-w-0 flex-col items-center justify-center gap-2 rounded-3xl border-2 px-1.5 py-3',
-              'transition-[transform,background-color,border-color] active:scale-95 disabled:opacity-30',
-              on
-                ? 'border-[var(--c)] bg-[color-mix(in_oklab,var(--c)_26%,transparent)]'
-                : 'border-transparent bg-white/7',
-            )}
-            onClick={() => {
-              play('tap')
-              buzz('tap')
-              onPick(player.id)
-            }}
-          >
-            {on && (
-              <span className="absolute top-2 right-2 grid size-6 animate-pop place-items-center rounded-full bg-[var(--c)] text-night">
-                <Check size={16} strokeWidth={3.5} />
+    <div className="@container">
+      <div
+        className={cx(
+          'grid gap-2.5 flat:@min-[29rem]:grid-cols-[repeat(var(--n),minmax(0,1fr))]',
+          roomy ? 'grid-cols-2' : 'grid-cols-3',
+        )}
+        style={{ '--n': Math.min(4, players.length) } as CSSProperties}
+      >
+        {players.map((player) => {
+          const on = selected.includes(player.id)
+          return (
+            <button
+              key={player.id}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled.includes(player.id)}
+              style={{ '--c': player.color } as CSSProperties}
+              className={cx(
+                'relative flex min-h-28 min-w-0 flex-col items-center justify-center gap-2 rounded-3xl border-2 px-1.5 py-3 low:min-h-24 low:gap-1.5 low:py-2',
+                'transition-[transform,background-color,border-color] active:scale-95 disabled:opacity-30',
+                on ? 'border-[var(--c)]' : 'border-transparent',
+                tinted
+                  ? on
+                    ? 'bg-[color-mix(in_oklab,var(--c)_48%,transparent)]'
+                    : 'bg-[color-mix(in_oklab,var(--c)_22%,transparent)]'
+                  : on
+                    ? 'bg-[color-mix(in_oklab,var(--c)_26%,transparent)]'
+                    : 'bg-white/7',
+              )}
+              onClick={() => {
+                play('tap')
+                buzz('tap')
+                onPick(player.id)
+              }}
+            >
+              {on && (
+                <span className="absolute top-2 right-2 grid size-6 animate-pop place-items-center rounded-full bg-[var(--c)] text-night">
+                  <Check className="size-4" strokeWidth={3.5} />
+                </span>
+              )}
+              <Avatar player={player} size={roomy ? 'lg' : 'md'} />
+              <span className="w-full truncate text-center text-base font-semibold @max-[22rem]:text-[0.8125rem] @max-[22rem]:tracking-tight">
+                {player.name}
               </span>
-            )}
-            <Avatar player={player} size={roomy ? 'lg' : 'md'} />
-            <span className="w-full truncate text-center text-base font-semibold">
-              {player.name}
-            </span>
-            {detail && <span className="text-sm text-ink-2">{detail(player.id)}</span>}
-          </button>
-        )
-      })}
+              {detail && <span className="text-sm text-ink-2">{detail(player.id)}</span>}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -93,7 +115,7 @@ export function WaitingFor({ waiting, players, me, host, onForce, label }: Waiti
               <Avatar player={player} dim={!done} className={done ? '' : 'animate-breathe'} />
               {done && (
                 <span className="absolute -right-0.5 -bottom-0.5 grid size-5 animate-pop place-items-center rounded-full bg-good text-night">
-                  <Check size={13} strokeWidth={4} />
+                  <Check className="size-3.25" strokeWidth={4} />
                 </span>
               )}
             </span>
@@ -139,7 +161,7 @@ export function ScoreBoard({ players, scores, gained = {}, unit }: ScoreBoardPro
             style={{ animationDelay: `${index * 55}ms` }}
           >
             <span className="grid w-6 place-items-center font-bold text-ink-3">
-              {total === best && best > 0 ? <Crown size={20} className="text-warn" /> : rank}
+              {total === best && best > 0 ? <Crown className="size-5 text-warn" /> : rank}
             </span>
             <Avatar player={player} size="sm" />
             <span className="min-w-0 flex-1 truncate font-semibold">{player.name}</span>

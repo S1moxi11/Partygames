@@ -93,7 +93,7 @@ function Draw({ view, mode, host, now, send }: Props) {
         role="status"
         aria-label={landed ? `Lettre ${view.letter}` : 'Tirage de la lettre'}
         className={cx(
-          'neon mx-auto my-6 grid size-60 place-items-center rounded-[48px] border-2 text-[10rem] leading-none',
+          'neon mx-auto my-6 grid size-60 place-items-center rounded-[3rem] border-2 text-[10rem] leading-none low:my-4 low:size-44 low:text-[7.5rem]',
           landed ? 'animate-pop border-accent bg-accent/15' : 'border-white/15 bg-black/25',
         )}
       >
@@ -159,12 +159,14 @@ function Write({ view, players, me, mode, now, send }: Props) {
         <Timer endsAt={view.endsAt} total={view.seconds} now={now} className="flex-1" />
       </div>
       {view.stoppedBy && view.stoppedBy !== me && (
-        <p
-          role="alert"
-          className="mx-4 mb-2 animate-shake rounded-2xl bg-warn/20 px-4 py-2 text-center font-bold text-warn"
-        >
-          {findPlayer(players, view.stoppedBy).name} a tout rempli. Dix secondes !
-        </p>
+        <div className="px-safe mb-2">
+          <p
+            role="alert"
+            className="animate-shake rounded-2xl bg-warn/20 px-4 py-2 text-center font-bold text-warn"
+          >
+            {findPlayer(players, view.stoppedBy).name} a tout rempli. Dix secondes !
+          </p>
+        </div>
       )}
       <Stage
         // Clavier ouvert, la place va aux cases ; le bouton revient dès que tout est rempli.
@@ -260,13 +262,13 @@ function Paper({ view, now, send }: Props) {
       }
     >
       <div className="flex items-center justify-center gap-6">
-        <span className="neon text-[8.5rem] leading-none">{view.letter}</span>
+        <span className="neon text-[8.5rem] leading-none low:text-[5.5rem]">{view.letter}</span>
         <Timer
           endsAt={view.endsAt}
           total={view.seconds}
           now={now}
           shape="ring"
-          className="size-36 text-xl"
+          className="size-36 text-xl low:size-24 low:text-sm"
         />
       </div>
       <ol className="mt-5 flex flex-col gap-2">
@@ -360,7 +362,7 @@ function AnswerLine({ line, players, me, mode, send }: Props & { line: SheetLine
           send({ type: 'juger', player: line.player, ok })
         }}
       >
-        <Icon size={21} />
+        <Icon className="size-5.25" />
         {count > 0 && mode === 'online' && (
           <span className="absolute -top-1.5 -right-1.5 grid h-5.5 min-w-5.5 place-items-center rounded-full bg-night-3 px-1.5 text-xs font-bold text-ink ring-1 ring-white/25">
             {count}/{line.needed}
@@ -399,8 +401,8 @@ function AnswerLine({ line, players, me, mode, send }: Props & { line: SheetLine
           <Badge>Ta réponse</Badge>
           {line.ups + line.downs > 0 && (
             <span className="flex items-center gap-1 font-semibold">
-              <ThumbsUp size={14} aria-label="Pour" /> {line.ups}
-              <ThumbsDown size={14} aria-label="Contre" className="ml-1.5" /> {line.downs}
+              <ThumbsUp className="size-3.5" aria-label="Pour" /> {line.ups}
+              <ThumbsDown aria-label="Contre" className="size-3.5 ml-1.5" /> {line.downs}
             </span>
           )}
         </span>

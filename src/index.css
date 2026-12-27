@@ -58,6 +58,7 @@
   --animate-flicker: flicker 1.1s linear both;
   --animate-spin-slow: spin 9s linear infinite;
   --animate-climb: climb 0.75s cubic-bezier(0.2, 1.15, 0.35, 1) both;
+  --animate-nudge: nudge 1.8s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -99,6 +100,11 @@
   @keyframes breathe {
     50% {
       opacity: 0.55;
+    }
+  }
+  @keyframes nudge {
+    50% {
+      transform: translateY(0.25rem);
     }
   }
   /* Allumage d'un tube néon. */
@@ -152,6 +158,11 @@
 
 @layer base {
   html {
+    /*
+     * Tout est en rem, et l'unité suit l'écran : la mise en page garde ses
+     * proportions du petit téléphone à la tablette posée au milieu de la table.
+     */
+    font-size: clamp(92%, 4.11vw, 100%);
     color-scheme: dark;
     /*
      * iOS ne peint rien sous le bas du document, pas même un élément fixe, et
@@ -165,6 +176,27 @@
     text-size-adjust: 100%;
   }
 
+  @media (min-width: 600px) and (min-height: 600px) {
+    html {
+      font-size: clamp(100%, min(2.7vw, 1.9vh), 160%);
+    }
+  }
+
+  /* Debout, la largeur commande : un clavier qui s'ouvre ne doit guère rapetisser. */
+  @media (min-width: 600px) and (max-aspect-ratio: 1) {
+    html {
+      font-size: clamp(100%, min(2.7vw, 2.35vh), 160%);
+    }
+  }
+
+  /* Téléphone couché : `--pane-h` est la hauteur entre la barre du haut et le bord bas. */
+  @media (min-width: 560px) and (max-height: 500px) {
+    html {
+      font-size: 92%;
+      --pane-h: calc(var(--app-h) - 3.5rem - max(var(--safe-bottom), 1rem));
+    }
+  }
+
   body {
     margin: 0;
     overflow: hidden;
@@ -173,7 +205,7 @@
     background: var(--color-night);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 1.0625rem;
     line-height: 1.4;
     letter-spacing: 0.008em;
     -webkit-font-smoothing: antialiased;
@@ -190,8 +222,16 @@
   input,
   textarea {
     font-size: max(16px, 1em);
+    /* Ramené à l'écran, un champ garde un peu d'air. */
+    scroll-margin-block: 1.25rem;
     user-select: text;
     -webkit-user-select: text;
+  }
+
+  /* Taille par défaut des icônes ; les autres portent une classe size-*. */
+  .lucide {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   button,
@@ -245,8 +285,26 @@
     var(--color-night);
 }
 
-/* Petits écrans, ou clavier ouvert : la hauteur se compte. */
+/* Petits écrans, ou clavier ouvert : la hauteur se compte, et `low` encore plus. */
 @custom-variant short (@media (max-height: 700px));
+@custom-variant low (@media (max-height: 600px));
+
+/* Écran couché : le plateau à gauche, le reste à droite. */
+@custom-variant side {
+  @media (min-width: 560px) and (max-height: 500px),
+    (min-width: 780px) and (min-aspect-ratio: 8 / 7) {
+    @slot;
+  }
+}
+
+/* Téléphone couché : la hauteur manque, les boutons passent toujours à droite. */
+@custom-variant flat (@media (min-width: 560px) and (max-height: 500px));
+
+/* Téléphone couché dans un navigateur : la barre d'adresse ne laisse que 300 px de haut. */
+@custom-variant slim (@media (min-width: 740px) and (max-height: 340px));
+
+/* Grand écran couché : tablette posée, téléphone pliant ouvert, ordinateur. */
+@custom-variant vast (@media (min-width: 780px) and (min-height: 500.1px) and (min-aspect-ratio: 8 / 7));
 
 @utility glass {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.045));
@@ -283,21 +341,44 @@
 }
 
 @utility pt-safe {
-  padding-top: max(var(--safe-top), 10px);
+  padding-top: max(var(--safe-top), 0.625rem);
 }
 
 @utility pb-safe {
-  padding-bottom: max(var(--safe-bottom), 16px);
+  padding-bottom: max(var(--safe-bottom), 1rem);
+}
+
+/* Au ras du bord bas, barre d'accueil exceptée. */
+@utility bottom-safe {
+  bottom: max(var(--safe-bottom), 0.25rem);
+}
+
+@utility pl-safe {
+  padding-left: max(env(safe-area-inset-left), 1.125rem);
+}
+
+@utility pr-safe {
+  padding-right: max(env(safe-area-inset-right), 1.125rem);
 }
 
 @utility px-safe {
-  padding-left: max(env(safe-area-inset-left), 18px);
-  padding-right: max(env(safe-area-inset-right), 18px);
+  padding-left: max(env(safe-area-inset-left), 1.125rem);
+  padding-right: max(env(safe-area-inset-right), 1.125rem);
 }
 
-/* Le contenu s'efface avant le pied de page au lieu d'être tranché net. */
-@utility fade-bottom {
-  mask-image: linear-gradient(to bottom, black calc(100% - 22px), transparent);
+/* Le contenu qui défile s'efface sous l'en-tête et le pied de page (`--fade`), au lieu d'être tranché net. */
+@utility fade-top {
+  mask-image: linear-gradient(to bottom, transparent, black 0.75rem);
+}
+
+@utility fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 0.75rem,
+    black calc(100% - var(--fade, 1.375rem)),
+    transparent
+  );
 }
 
 @utility scrollbar-none {

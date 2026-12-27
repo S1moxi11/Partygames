@@ -1,6 +1,7 @@
 import { Check, SkipForward } from 'lucide-react'
 import { findPlayer } from '@/core/players'
 import type { ScreenProps } from '@/games/types'
+import { cx } from '@/lib/cx'
 import { useKeyboard } from '@/lib/viewport'
 import { Button } from '@/ui/Button'
 import { Stage } from '@/ui/layout'
@@ -27,7 +28,7 @@ export function SkipQuestion({ send }: Pick<Props, 'send'>) {
     <Button
       tone="ghost"
       size="sm"
-      icon={<SkipForward size={18} />}
+      icon={<SkipForward className="size-4.5" />}
       onClick={() => send({ type: 'passer' })}
     >
       Passer cette question
@@ -77,7 +78,7 @@ function Write(props: Props) {
       }
     >
       <Head view={view} players={players} now={now} small={typing} />
-      <p className="mb-3 text-ink-2">{advice}</p>
+      <p className={cx('mb-3 text-ink-2', typing && 'low:hidden')}>{advice}</p>
       <WriteBox
         value={draft.value}
         maxLength={ANSWER_MAX}

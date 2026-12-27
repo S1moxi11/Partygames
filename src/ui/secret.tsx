@@ -7,6 +7,7 @@ import { play } from '@/lib/sound'
 import type { GameId } from '@/games/types'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
+import { Stage } from './layout'
 import { GameIcon } from './neon'
 
 interface FlipCardProps {
@@ -33,22 +34,22 @@ export function FlipCard({
       type="button"
       aria-pressed={open}
       aria-label={open ? 'Cacher la carte' : hint}
-      className={cx('flip mx-auto block w-full max-w-76', className)}
+      className={cx('flip mx-auto block w-full max-w-76 flat:max-w-[calc(var(--pane-h)*1.45)]', className)}
       onClick={() => {
         play('flip')
         buzz('reveal')
         onFlip(!open)
       }}
     >
-      <span className="flip-inner block aspect-[3/4] w-full" data-open={open}>
-        <span className="flip-face absolute inset-0 flex flex-col items-center justify-center gap-6 rounded-[32px] border border-accent/45 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklab,var(--accent)_30%,var(--color-night-2)),var(--color-night-2)_72%)] p-6 shadow-[0_24px_60px_-24px_var(--accent)]">
-          <span className="absolute inset-3 rounded-[24px] border border-dashed border-white/15" />
+      <span className="flip-inner block aspect-[3/4] w-full flat:aspect-[1.45]" data-open={open}>
+        <span className="flip-face absolute inset-0 flex flex-col items-center justify-center gap-6 rounded-4xl border border-accent/45 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklab,var(--accent)_30%,var(--color-night-2)),var(--color-night-2)_72%)] p-6 shadow-[0_24px_60px_-24px_var(--accent)]">
+          <span className="absolute inset-3 rounded-3xl border border-dashed border-white/15" />
           <GameIcon game={game} className="size-32" />
           <span className="text-lg font-semibold text-ink-2">{hint}</span>
         </span>
         <span
           aria-hidden={!open}
-          className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center rounded-[32px] border border-white/25 bg-[linear-gradient(170deg,var(--color-night-3),var(--color-night-2))] p-6 text-center shadow-[0_24px_60px_-24px_var(--accent)]"
+          className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center rounded-4xl border border-white/25 bg-[linear-gradient(170deg,var(--color-night-3),var(--color-night-2))] p-6 text-center shadow-[0_24px_60px_-24px_var(--accent)]"
         >
           {/* Le secret n'existe dans la page que lorsque la carte est retournée. */}
           {open && children}
@@ -78,12 +79,22 @@ export function PassScreen({
   }, [])
 
   return (
-    <div className="px-safe pb-safe flex min-h-0 flex-1 flex-col items-center text-center">
-      <div className="flex flex-1 flex-col items-center justify-center">
+    <Stage
+      center
+      footer={
+        <>
+          <p className="mb-0.5 text-center text-ink-3">Les autres regardent ailleurs.</p>
+          <Button size="lg" disabled={!armed} sound="flip" onClick={onReady}>
+            Appuie quand tu es prêt
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col items-center text-center">
         <p className="flex items-center gap-2 text-lg font-semibold text-ink-2">
-          <Smartphone size={22} /> Passe le téléphone à
+          <Smartphone className="size-5.5" /> Passe le téléphone à
         </p>
-        <div className="relative my-7 animate-pop">
+        <div className="relative my-7 animate-pop flat:my-4">
           <span
             className="absolute inset-0 animate-ping rounded-full opacity-25"
             style={{ background: player.color }}
@@ -95,11 +106,7 @@ export function PassScreen({
         </h1>
         <p className="mt-3 text-lg text-ink-2">{why}</p>
       </div>
-      <p className="mb-3 text-ink-3">Les autres regardent ailleurs.</p>
-      <Button size="lg" disabled={!armed} sound="flip" onClick={onReady}>
-        Appuie quand tu es prêt
-      </Button>
-    </div>
+    </Stage>
   )
 }
 
@@ -125,7 +132,7 @@ export function Peek({ label, children }: { label: string; children: ReactNode }
         onKeyUp={hide}
         onBlur={hide}
       >
-        {open ? <EyeOff size={19} /> : <Eye size={19} />}
+        {open ? <EyeOff className="size-4.75" /> : <Eye className="size-4.75" />}
         {label}
         <span className="text-sm font-medium text-ink-3">(reste appuyé)</span>
       </button>

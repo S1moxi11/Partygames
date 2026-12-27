@@ -12,7 +12,7 @@ import { forgetRoom, leaveRoom, resumableRoom, useRoom } from '@/store/room'
 import { useSettings } from '@/store/settings'
 import { Button, ButtonLink, IconButton } from '@/ui/Button'
 import { Fields, Toggle } from '@/ui/fields'
-import { GameCard } from '@/ui/GameParts'
+import { GameCard, GameGrid } from '@/ui/GameParts'
 import { Page, SectionTitle } from '@/ui/layout'
 import { Logo } from '@/ui/neon'
 import { Sheet } from '@/ui/Sheet'
@@ -21,6 +21,8 @@ export function Home() {
   const [settings, setSettings] = useState(false)
   return (
     <Page
+      wide
+      hint={false}
       left={
         <IconButton label="Réglages" onClick={() => setSettings(true)}>
           <Settings2 />
@@ -28,37 +30,54 @@ export function Home() {
       }
       actions={null}
     >
-      <div className="flex flex-col items-center pt-1 text-center">
-        <Logo className="h-24" />
-        <h1 className="neon mt-1 animate-flicker text-[2.75rem] leading-none">PartyGames</h1>
-        <p className="mt-3 text-ink-2">Un téléphone, ou chacun le sien.</p>
-      </div>
+      <div className="mx-auto w-full max-w-[30.25rem] flat:grid flat:max-w-none flat:grid-cols-2 flat:items-center flat:gap-8">
+        <div className="flex flex-col items-center pt-1 text-center">
+          <Logo className="h-24" />
+          <h1 className="neon mt-1 animate-flicker text-[2.75rem] leading-none">PartyGames</h1>
+          <p className="mt-3 text-ink-2">Un téléphone, ou chacun le sien.</p>
+        </div>
 
-      <ResumeCard />
-
-      <div className="mt-6 flex flex-col gap-2.5">
-        <ButtonLink to="/salon/nouveau" size="lg" icon={<Radio />}>
-          Créer un salon
-        </ButtonLink>
-        <div className="grid grid-cols-2 gap-2.5">
-          <ButtonLink to="/rejoindre" tone="glass" size="lg" className="gap-2! px-2! text-lg!" icon={<QrCode size={22} />}>
-            Rejoindre
-          </ButtonLink>
-          <ButtonLink to="/telephone" tone="glass" size="lg" className="gap-2! px-2! text-lg!" icon={<Smartphone size={22} />}>
-            1 téléphone
-          </ButtonLink>
+        <div>
+          <ResumeCard />
+          <div className="mt-6 flex flex-col gap-2.5">
+            <ButtonLink to="/salon/nouveau" size="lg" icon={<Radio />}>
+              Créer un salon
+            </ButtonLink>
+            <div className="grid grid-cols-2 gap-2.5">
+              <ButtonLink
+                to="/rejoindre"
+                tone="glass"
+                size="lg"
+                className="gap-2! px-2! text-lg!"
+                icon={<QrCode className="size-5.5" />}
+              >
+                Rejoindre
+              </ButtonLink>
+              <ButtonLink
+                to="/telephone"
+                tone="glass"
+                size="lg"
+                className="gap-2! px-2! text-lg!"
+                icon={<Smartphone className="size-5.5" />}
+              >
+                1 téléphone
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </div>
 
       <SectionTitle aside={`${GAME_LIST.length} jeux`}>À quoi on joue ?</SectionTitle>
-      <div className="grid grid-cols-2 gap-3">
+      <GameGrid>
         {GAME_LIST.map((game) => (
           <GameCard key={game.id} game={game} to={`/jeu/${game.id}`} />
         ))}
-      </div>
+      </GameGrid>
 
-      <InstallCard />
-      <RosterLink />
+      <div className="mx-auto w-full max-w-[30.25rem]">
+        <InstallCard />
+        <RosterLink />
+      </div>
 
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
     </Page>
@@ -110,7 +129,7 @@ function ResumeCard() {
               setRoom(null)
             }}
           >
-            <X size={20} />
+            <X className="size-5" />
           </IconButton>
         </Row>
       )}
@@ -131,7 +150,7 @@ function ResumeCard() {
               setLocal(null)
             }}
           >
-            <X size={20} />
+            <X className="size-5" />
           </IconButton>
         </Row>
       )}
@@ -143,10 +162,10 @@ function RosterLink() {
   const count = useRoster((state) => state.players.length)
   return (
     <ButtonLink to="/joueurs" tone="glass" className="mt-3 mb-2 justify-start! px-4!">
-      <Users size={22} />
+      <Users className="size-5.5" />
       <span className="flex-1 text-left">Mes joueurs</span>
       {count > 0 && <span className="text-ink-2">{count}</span>}
-      <ChevronRight size={20} className="text-ink-3" />
+      <ChevronRight className="size-5 text-ink-3" />
     </ButtonLink>
   )
 }
@@ -163,14 +182,14 @@ function InstallCard() {
       <h2 className="font-bold">Garde PartyGames sous la main</h2>
       {ios ? (
         <p className="mt-1 text-base text-ink-2">
-          Dans Safari, touche <Share size={18} className="mx-0.5 inline -translate-y-0.5 text-ink" />
+          Dans Safari, touche <Share className="size-4.5 mx-0.5 inline -translate-y-0.5 text-ink" />
           <strong className="text-ink"> Partager</strong>, puis
           <strong className="text-ink"> Sur l’écran d’accueil</strong>.
         </p>
       ) : (
         <>
           <p className="mt-1 text-base text-ink-2">L’application s’ouvre alors même sans réseau.</p>
-          <Button size="sm" block={false} className="mt-3" icon={<Download size={19} />} onClick={() => void install()}>
+          <Button size="sm" block={false} className="mt-3" icon={<Download className="size-4.75" />} onClick={() => void install()}>
             Installer
           </Button>
         </>
@@ -183,7 +202,7 @@ function InstallCard() {
           setHidden(true)
         }}
       >
-        <X size={20} />
+        <X className="size-5" />
       </IconButton>
     </div>
   )

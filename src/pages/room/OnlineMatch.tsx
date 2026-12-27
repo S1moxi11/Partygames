@@ -48,9 +48,11 @@ export function OnlineMatch({ snapshot, match, host, onLeave }: Props) {
       />
       <LinkBanner />
       {!playing && (
-        <div className="mx-4 flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white/8 px-4 py-2 text-center text-base text-ink-2">
-          <Eye size={18} className="shrink-0" />
-          <span className="text-balance">Tu regardes : tu joues à la prochaine manche.</span>
+        <div className="px-safe shrink-0">
+          <div className="flex items-center justify-center gap-2 rounded-2xl bg-white/8 px-4 py-2 text-center text-base text-ink-2">
+            <Eye className="size-4.5 shrink-0" />
+            <span className="text-balance">Tu regardes : tu joues à la prochaine manche.</span>
+          </div>
         </div>
       )}
       {module ? (
