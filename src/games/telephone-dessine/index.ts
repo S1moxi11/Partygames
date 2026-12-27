@@ -11,7 +11,7 @@ import { Settings } from './Settings'
 
 const telephone: GameModule<TelephoneState, TelephoneAction, TelephoneView, TelephoneConfig> = {
   engine,
-  defaults: () => ({ start: 'ecrire', write: 60, draw: 90 }),
+  defaults: () => ({ start: 'ecrire', write: 60, draw: 90, ambiance: 'fun' }),
   Settings,
   Screen,
 }

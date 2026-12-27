@@ -23,6 +23,14 @@ const voteFor = (b: B, target: string) => {
 }
 
 describe('Le Faux Artiste', () => {
+  it('ne tire un sujet réservé aux adultes que si on l’a choisi', () => {
+    const topics = (themes: string[]) =>
+      Array.from({ length: 80 }, (_, seed) => bench(3, { themes }, seed).state.category)
+    expect(topics([])).not.toContain('Hot 18+')
+    expect(new Set(topics(['Hot 18+']))).toEqual(new Set(['Hot 18+']))
+    expect(new Set(topics(['Animal', 'Hot 18+']))).toEqual(new Set(['Animal', 'Hot 18+']))
+  })
+
   it('cache le sujet à l’imposteur et l’identité de l’imposteur aux autres', () => {
     const b = bench()
     const { impostor, topic, category } = b.state

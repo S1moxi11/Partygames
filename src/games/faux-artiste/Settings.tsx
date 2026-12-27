@@ -42,8 +42,12 @@ export function Settings({ config, onChange, mode }: SettingsProps<FauxArtisteCo
       )}
       <Chips
         label="Catégories"
-        hint={config.themes.length === 0 ? 'Toutes les catégories sont en jeu.' : undefined}
-        options={THEMES.map(({ id, nom }) => ({ value: id, label: nom }))}
+        hint={
+          config.themes.length === 0
+            ? 'Toutes les catégories sont en jeu, sauf « Hot 18+ », à ajouter si vous voulez.'
+            : undefined
+        }
+        options={THEMES.map(({ id }) => ({ value: id, label: id }))}
         selected={config.themes}
         onChange={(themes) => set({ themes })}
       />

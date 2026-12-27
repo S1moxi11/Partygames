@@ -5,7 +5,6 @@ import { DrawingView } from '@/canvas/DrawingView'
 import { FIRST_BRUSH, Toolbar } from '@/canvas/Toolbar'
 import type { Drawing } from '@/canvas/strokes'
 import { pick } from '@/core/random'
-import sentences from '@/data/telephone-dessine.json'
 import type { ScreenProps } from '@/games/types'
 import { useKeyboard } from '@/lib/viewport'
 import { Button } from '@/ui/Button'
@@ -13,7 +12,7 @@ import { Badge, Stage, Title } from '@/ui/layout'
 import { WaitingFor } from '@/ui/people'
 import { Timer } from '@/ui/Timer'
 import { pageMark, useDraft } from './draft'
-import { TEXT_MAX, type TelephoneAction, type TelephoneView } from './engine'
+import { sentencesFor, TEXT_MAX, type TelephoneAction, type TelephoneView } from './engine'
 
 type Props = ScreenProps<TelephoneView, TelephoneAction>
 
@@ -107,7 +106,11 @@ function Write(props: Props) {
     >
       <Head view={view} now={now} />
       <h1 className="mb-3 text-center text-2xl font-extrabold">
-        {art ? 'Décris ce dessin' : 'Écris une phrase absurde'}
+        {art
+          ? 'Décris ce dessin'
+          : view.ambiance === 'hot'
+            ? 'Écris une phrase osée'
+            : 'Écris une phrase absurde'}
       </h1>
       {art && (
         <DrawingView
@@ -120,7 +123,13 @@ function Write(props: Props) {
         value={draft.value}
         maxLength={TEXT_MAX}
         rows={3}
-        placeholder={art ? 'Ce que tu vois, en une phrase' : 'Un pingouin négocie son crédit immobilier'}
+        placeholder={
+          art
+            ? 'Ce que tu vois, en une phrase'
+            : view.ambiance === 'hot'
+              ? 'Une licorne coincée dans un jacuzzi'
+              : 'Un pingouin négocie son crédit immobilier'
+        }
         aria-label={art ? 'Description du dessin' : 'Phrase de départ'}
         autoCapitalize="sentences"
         enterKeyHint="done"
@@ -143,7 +152,7 @@ function Write(props: Props) {
             block={false}
             className="-ml-3"
             icon={<Lightbulb size={20} />}
-            onClick={() => draft.change(pick(Math.random, sentences))}
+            onClick={() => draft.change(pick(Math.random, sentencesFor(view.ambiance)))}
           >
             Une idée ?
           </Button>

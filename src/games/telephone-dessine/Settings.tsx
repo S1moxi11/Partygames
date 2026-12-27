@@ -1,6 +1,12 @@
 import type { SettingsProps } from '@/games/types'
 import { Choice, Fields } from '@/ui/fields'
-import type { TelephoneConfig } from './engine'
+import type { Ambiance, TelephoneConfig } from './engine'
+
+const MOODS: { value: Ambiance; label: string; hint: string }[] = [
+  { value: 'fun', label: 'Fun', hint: 'Absurde, visuel et tous publics.' },
+  { value: 'melange', label: 'Mélange', hint: 'Les deux paquets battus ensemble, entre adultes.' },
+  { value: 'hot', label: 'Hot 18+', hint: 'Coquin et à double sens, entre adultes.' },
+]
 
 const WRITE = [
   { value: 30, label: '30 s' },
@@ -34,6 +40,12 @@ export function Settings({ config, onChange, mode }: SettingsProps<TelephoneConf
         ]}
         value={config.start}
         onChange={(start) => set({ start: start === 'hasard' ? 'hasard' : 'ecrire' })}
+      />
+      <Choice
+        label="Ambiance des phrases"
+        options={MOODS}
+        value={config.ambiance}
+        onChange={(ambiance) => set({ ambiance })}
       />
       <Choice
         label="Temps pour écrire"

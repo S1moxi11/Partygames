@@ -10,6 +10,9 @@ import telephone from './telephone-dessine.json'
 import timesUp from './times-up.json'
 import undercover from './undercover.json'
 
+const phrases = (mood: string) =>
+  telephone.filter(({ ambiance }) => ambiance === mood).map(({ texte }) => texte)
+
 const lists: Record<string, string[]> = {
   undercover: undercover.flatMap((theme) => theme.paires.map((pair) => pair.join(' / '))),
   'faux-artiste': fauxArtiste.flatMap((topic) => topic.sujets),
@@ -17,7 +20,8 @@ const lists: Record<string, string[]> = {
   'qui-pourrait': Object.values(quiPourrait).flat(),
   bombe: Object.values(bombe).flat(),
   gages,
-  'telephone-dessine': telephone,
+  'telephone-dessine (fun)': phrases('fun'),
+  'telephone-dessine (hot)': phrases('hot'),
   'petit-bac': petitBac.categories,
   'loup-garou': [
     ...loupGarou.reves,

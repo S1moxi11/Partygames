@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { encodePoints, type Drawing } from '@/canvas/strokes'
 import { Bench, makePlayers } from '../testing'
-import { engine, kindOf, type TelephoneConfig } from './engine'
+import { engine, kindOf, sentencesFor, type Ambiance, type TelephoneConfig } from './engine'
 
-const config: TelephoneConfig = { start: 'ecrire', write: 45, draw: 90 }
+const config: TelephoneConfig = { start: 'ecrire', write: 45, draw: 90, ambiance: 'fun' }
 const art = (seed: number): Drawing => [
   { c: '#1b1b2f', w: 10, d: encodePoints([seed / 100, 0.1, 0.5, 0.5]) },
 ]
@@ -33,6 +33,19 @@ describe('Téléphone Dessiné', () => {
         pages.forEach((page, i) => expect(page.kind).toBe(kindOf(config, i)))
       }
     }
+  })
+
+  it('ne sort une phrase osée que si l’ambiance le demande', () => {
+    const hot = new Set(sentencesFor('hot'))
+    const openings = (ambiance: Ambiance) =>
+      Array.from({ length: 12 }, () => bench(8, { start: 'hasard', ambiance }).state.books).flatMap(
+        (books) => books.map(([page]) => (page?.kind === 'texte' ? hot.has(page.text) : null)),
+      )
+    expect(new Set(openings('fun'))).toEqual(new Set([false]))
+    expect(new Set(openings('hot'))).toEqual(new Set([true]))
+    // Une partie enregistrée avant l'arrivée du réglage reste tous publics.
+    expect(sentencesFor(undefined as never)).toEqual(sentencesFor('fun'))
+    expect(sentencesFor('melange')).toHaveLength(sentencesFor('fun').length + hot.size)
   })
 
   it('ne montre que la page précédente, sans son auteur', () => {

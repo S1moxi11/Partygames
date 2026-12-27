@@ -10,9 +10,20 @@ import type {
 } from '@/core/engine'
 import { shuffle } from '@/core/random'
 import { clean } from '@/core/text'
-import sentences from '@/data/telephone-dessine.json'
+import data from '@/data/telephone-dessine.json'
 
 export const TEXT_MAX = 90
+
+/** Niveau de la soirée : phrases pour tous, réservées aux adultes, ou les deux. */
+export type Ambiance = 'fun' | 'melange' | 'hot'
+
+/** Phrases du niveau demandé. Rien d'osé ne sort sans l'avoir choisi. */
+export function sentencesFor(level: Ambiance): string[] {
+  const wanted = level === 'hot' ? 'hot' : 'fun'
+  return data
+    .filter(({ ambiance }) => level === 'melange' || ambiance === wanted)
+    .map(({ texte }) => texte)
+}
 
 export interface TelephoneConfig {
   /** Première page : écrite par un joueur, ou tirée au hasard. */
@@ -21,6 +32,7 @@ export interface TelephoneConfig {
   write: number
   /** Secondes pour dessiner, 0 pour ne pas limiter. */
   draw: number
+  ambiance: Ambiance
 }
 
 export type PageKind = 'texte' | 'dessin'
@@ -56,6 +68,7 @@ export type TelephoneAction =
 export interface TelephoneView extends BaseView {
   phase: TelephoneState['phase']
   round: number
+  ambiance: Ambiance
   step: number
   steps: number
   endsAt: number | null
@@ -172,7 +185,9 @@ export const engine: GameEngine<S, TelephoneAction, TelephoneView, TelephoneConf
     const ids = players.map((player) => player.id)
     const count = ctx.mode === 'local' ? 1 : ids.length
     const openings =
-      config.start === 'hasard' ? ctx.draw('telephone', sentences, count, (item) => item) : []
+      config.start === 'hasard'
+        ? ctx.draw('telephone', sentencesFor(config.ambiance), count, (item) => item)
+        : []
     const state: S = {
       phase: 'travail',
       round: carry.round,
@@ -213,6 +228,7 @@ export const engine: GameEngine<S, TelephoneAction, TelephoneView, TelephoneConf
       waiting: waiting(state),
       scores: {},
       round: state.round,
+      ambiance: state.config.ambiance,
       step: state.step,
       steps: state.order.length,
       endsAt: state.endsAt,

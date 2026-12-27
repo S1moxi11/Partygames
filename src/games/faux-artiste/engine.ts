@@ -19,7 +19,7 @@ export interface FauxArtisteConfig {
   /** 0 : un seul trait. Sinon, durée de dessin libre en secondes. */
   chrono: number
   secretVote: boolean
-  /** Catégories retenues. Vide : toutes. */
+  /** Catégories retenues. Vide : toutes, sauf celles qui sont réservées aux adultes. */
   themes: string[]
 }
 
@@ -103,10 +103,10 @@ export const POINTS = { artistes: 2, imposteur: 4 } as const
 /** Marge laissée à un dessin pour arriver après la fin du chrono. */
 const GRACE = 3_000
 
-export const THEMES = topics.map(({ categorie, sujets }) => ({
+export const THEMES = topics.map(({ categorie, ambiance, sujets }) => ({
   id: categorie,
-  nom: categorie,
-  count: sujets.length,
+  hot: ambiance === 'hot',
+  sujets,
 }))
 
 const turns = (state: S) => state.ids.length * state.config.laps
@@ -228,11 +228,9 @@ function waiting(state: S): PlayerId[] {
 
 export const engine: GameEngine<S, FauxArtisteAction, FauxArtisteView, FauxArtisteConfig> = {
   create(players, config, ctx, carry) {
-    const chosen = topics.filter(
-      (topic) => config.themes.length === 0 || config.themes.includes(topic.categorie),
-    )
-    const pool = (chosen.length > 0 ? chosen : topics).flatMap(({ categorie, sujets }) =>
-      sujets.map((sujet) => ({ categorie, sujet })),
+    const chosen = THEMES.filter(({ id }) => config.themes.includes(id))
+    const pool = (chosen.length > 0 ? chosen : THEMES.filter(({ hot }) => !hot)).flatMap(
+      ({ id, sujets }) => sujets.map((sujet) => ({ categorie: id, sujet })),
     )
     const [topic] = ctx.draw('faux-artiste', pool, 1, (item) => item.sujet)
     if (!topic) throw new Error('Aucun sujet')
