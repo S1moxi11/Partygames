@@ -1,6 +1,7 @@
 import { BookOpen, Crown, LogOut, Pencil, UserX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Player } from '@/core/engine'
+import { asPlayer } from '@/core/players'
 import { countProblem } from '@/games/count'
 import { GAME_LIST, GAMES } from '@/games/registry'
 import { useGame } from '@/games/useGame'
@@ -49,7 +50,7 @@ export function Lobby({ snapshot, host, onLeave }: Props) {
     () =>
       members
         .filter((member) => member.online)
-        .map(({ id, name, avatar, color }) => ({ id, name, avatar, color })),
+        .map(asPlayer),
     [members],
   )
   const { module, failed, retry } = useGame(selected)
@@ -295,14 +296,17 @@ function ProfileEditor({
   onSubmit(): void
 }) {
   const profile = useProfile((state) => state.profile)
+  const [camera, setCamera] = useState(false)
   // L'hôte a pu changer l'avatar ou la couleur à l'arrivée, s'ils étaient pris.
   const mine = members.find((member) => member.id === you) ?? profile
   return (
     <ProfileForm
-      value={{ name: profile.name, avatar: mine.avatar, color: mine.color }}
+      value={{ ...profile, avatar: mine.avatar, color: mine.color }}
       onChange={(patch) => changeProfile({ ...profile, ...patch })}
       onSubmit={onSubmit}
       taken={members.filter((member) => member.id !== you)}
+      camera={camera}
+      onCamera={setCamera}
     />
   )
 }

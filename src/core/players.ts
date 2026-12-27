@@ -1,9 +1,21 @@
-import type { Player } from './engine'
+import type { Player, PlayerId } from './engine'
 
 export interface Profile {
   name: string
   avatar: string
   color: string
+  /** Empreinte du selfie. `null` : avatar choisi à la place. Absente : pas encore pris. */
+  photo?: string | null
+}
+
+/** Le selfie est pris, ou la personne a préféré un avatar. */
+export function hasFace(profile: Pick<Profile, 'photo'>): boolean {
+  return profile.photo !== undefined
+}
+
+/** Ne garde que ce que les jeux connaissent d'une personne. */
+export function asPlayer({ id, name, avatar, color, photo }: Profile & { id: PlayerId }): Player {
+  return { id, name, avatar, color, ...(photo && { photo }) }
 }
 
 export const NAME_MAX = 14

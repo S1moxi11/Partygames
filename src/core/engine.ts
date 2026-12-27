@@ -14,6 +14,8 @@ export interface Player {
   name: string
   avatar: string
   color: string
+  /** Empreinte du selfie. Sans elle, l'avatar le remplace. */
+  photo?: string
 }
 
 export type PlayMode = 'local' | 'online'

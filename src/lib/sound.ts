@@ -135,6 +135,10 @@ const SOUNDS = {
   },
   join: () => tone({ freq: 440, to: 880, length: 0.14, gain: 0.13, type: 'triangle' }),
   letter: () => tone({ freq: 700, length: 0.03, gain: 0.07, type: 'square' }),
+  shutter: () => {
+    burst({ length: 0.05, gain: 0.35, from: 6500, to: 2200, type: 'bandpass', q: 1.4 })
+    burst({ at: 0.09, length: 0.07, gain: 0.28, from: 4200, to: 1300, type: 'bandpass', q: 1.4 })
+  },
   win: () => {
     for (const [i, freq] of [523, 659, 784, 1047, 1319].entries()) {
       tone({ freq, at: i * 0.1, length: 0.42, gain: 0.15, type: 'triangle' })

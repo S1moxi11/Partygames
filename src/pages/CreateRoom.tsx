@@ -1,5 +1,7 @@
+import { Camera } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { hasFace } from '@/core/players'
 import { GAMES } from '@/games/registry'
 import { isGameId } from '@/games/types'
 import { supportsWebRTC } from '@/net/peer'
@@ -15,13 +17,19 @@ export function CreateRoom() {
   const { profile, setProfile } = useProfile()
   // Déjà hôte en arrivant ici : on retourne au salon ouvert plutôt que d'en refaire un.
   const [hosting] = useState(() => useRoom.getState().role === 'hote')
+  const [camera, setCamera] = useState(false)
   const wanted = params.get('jeu')
   const game = isGameId(wanted) ? wanted : null
   if (hosting) return <Navigate to="/salon" replace />
 
+  const posed = hasFace(profile)
   const ready = profile.name.trim() !== '' && supportsWebRTC()
   const open = () => {
     if (!ready) return
+    if (!posed) {
+      setCamera(true)
+      return
+    }
     openRoom(profile, game)
     void navigate('/salon', { replace: true })
   }
@@ -31,8 +39,8 @@ export function CreateRoom() {
       back
       accent={game ? GAMES[game].accent : undefined}
       footer={
-        <Button size="lg" disabled={!ready} onClick={open}>
-          Ouvrir le salon
+        <Button size="lg" disabled={!ready} icon={!posed && <Camera />} onClick={open}>
+          {posed ? 'Ouvrir le salon' : 'Prendre mon selfie'}
         </Button>
       }
     >
@@ -43,6 +51,8 @@ export function CreateRoom() {
         onChange={setProfile}
         onSubmit={open}
         autoFocus={profile.name === ''}
+        camera={camera}
+        onCamera={setCamera}
       />
     </Page>
   )

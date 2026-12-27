@@ -25,3 +25,14 @@ export function remove(key: string): void {
     // Rien à nettoyer.
   }
 }
+
+/** Clés enregistrées qui commencent par `start`. */
+export function savedKeys(start: string): string[] {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX + start))
+      .map((key) => key.slice(PREFIX.length))
+  } catch {
+    return []
+  }
+}

@@ -8,8 +8,9 @@ import { load, remove, save } from '@/lib/storage'
 import { GuestLink, type GuestStatus } from '@/net/guest'
 import { HostLink, type HostStatus } from '@/net/host'
 import { applyOps, diff, toJson, type Json } from '@/net/patch'
-import { randomCode, type Snapshot } from '@/net/protocol'
+import { randomCode, type Album, type Snapshot } from '@/net/protocol'
 import { Room, type RoomData } from '@/net/room'
+import { photoOf, showPhoto } from './photos'
 import { sessionId, useProfile } from './players'
 import { deckMemory } from './settings'
 
@@ -33,6 +34,11 @@ interface SavedGuest {
 
 const EMPTY: RoomStore = { role: null, code: null, status: null, snapshot: null }
 const services = { memory: deckMemory }
+const album: Album = {
+  has: (mark) => photoOf(mark) !== undefined,
+  get: photoOf,
+  add: showPhoto,
+}
 /** Durée pendant laquelle un salon quitté sans prévenir peut être repris. */
 const RESUME = 6 * 3_600_000
 
@@ -84,6 +90,7 @@ function attachHost(opened: Room, secret: string, resumed: boolean): void {
   hostLink = new HostLink(
     opened,
     secret,
+    album,
     {
       onStatus: (status) => useRoom.setState({ status }),
       onLive: emit,
@@ -152,6 +159,7 @@ export function joinRoom(code: string, profile: Profile, returning = false): voi
     code,
     sessionId(),
     profile,
+    album,
     {
       onStatus(status) {
         useRoom.setState({ status })

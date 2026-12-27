@@ -1,6 +1,7 @@
-import { ScanLine } from 'lucide-react'
+import { Camera, ScanLine } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import { hasFace } from '@/core/players'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
@@ -21,6 +22,7 @@ export function Join() {
   const { profile, setProfile } = useProfile()
   const [code, setCode] = useState(() => (param ? (parseCode(param) ?? '') : ''))
   const [scanning, setScanning] = useState(false)
+  const [camera, setCamera] = useState(false)
   // Déjà dans ce salon : rouvrir le lien d'invitation y ramène simplement.
   const [inside] = useState(() => {
     const { role, code: current } = useRoom.getState()
@@ -33,8 +35,14 @@ export function Join() {
   if (inside) return <Navigate to="/salon" replace />
 
   const ready = code.length === CODE_LENGTH && profile.name.trim() !== '' && supportsWebRTC()
+  // De retour dans son propre salon, on y garde le visage qu'on y avait.
+  const posed = hasFace(profile) || mine
   const enter = () => {
     if (!ready) return
+    if (!posed) {
+      setCamera(true)
+      return
+    }
     if (!mine) joinRoom(code, profile)
     void navigate('/salon', { replace: true })
   }
@@ -47,8 +55,8 @@ export function Join() {
           {hosted && (
             <p className="text-center text-warn">Ton salon {hosted} sera fermé si tu rejoins celui-ci.</p>
           )}
-          <Button size="lg" disabled={!ready} onClick={enter}>
-            {mine ? 'Revenir dans ton salon' : 'Rejoindre'}
+          <Button size="lg" disabled={!ready} icon={!posed && <Camera />} onClick={enter}>
+            {mine ? 'Revenir dans ton salon' : posed ? 'Rejoindre' : 'Prendre mon selfie'}
           </Button>
         </>
       }
@@ -59,7 +67,13 @@ export function Join() {
       <Button tone="glass" className="mt-3 mb-7" icon={<ScanLine />} onClick={() => setScanning(true)}>
         Scanner le QR code
       </Button>
-      <ProfileForm value={profile} onChange={setProfile} onSubmit={enter} />
+      <ProfileForm
+        value={profile}
+        onChange={setProfile}
+        onSubmit={enter}
+        camera={camera}
+        onCamera={setCamera}
+      />
 
       <Sheet open={scanning} onClose={() => setScanning(false)} title="Vise le QR code">
         <Scanner

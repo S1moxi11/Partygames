@@ -4,7 +4,7 @@ import type { GameId } from '@/games/types'
 import type { Json, Op } from './patch'
 
 /** À incrémenter dès qu'un message change de forme. */
-export const PROTOCOL = 1
+export const PROTOCOL = 2
 
 export const MAX_MEMBERS = 16
 
@@ -61,6 +61,20 @@ export interface Snapshot {
 
 export type RejectReason = 'version' | 'complet' | 'exclu' | 'hote'
 
+/**
+ * Selfies : l'état du salon ne contient que des empreintes. Celui à qui il
+ * manque une image la réclame, l'autre la lui envoie, une fois pour toutes.
+ */
+type PhotoMessage = { t: 'want'; marks: string[] } | { t: 'photo'; data: string }
+
+/** Images déjà connues de ce téléphone. */
+export interface Album {
+  has(mark: string): boolean
+  get(mark: string): string | undefined
+  /** N'est appelée qu'avec une image vérifiée. */
+  add(mark: string, data: string): void
+}
+
 export type GuestMessage =
   | { t: 'hello'; v: number; session: string; profile: Profile }
   | { t: 'ping'; at: number }
@@ -69,6 +83,7 @@ export type GuestMessage =
   | { t: 'live'; d: unknown }
   | { t: 'resync' }
   | { t: 'bye' }
+  | PhotoMessage
 
 export type HostMessage =
   | { t: 'welcome'; ack: number; now: number; state: Json }
@@ -81,6 +96,7 @@ export type HostMessage =
   /** La même session vient de s'ouvrir dans un autre onglet. */
   | { t: 'replaced' }
   | { t: 'closed' }
+  | PhotoMessage
 
 export function encode(message: GuestMessage | HostMessage): string {
   return JSON.stringify(message)

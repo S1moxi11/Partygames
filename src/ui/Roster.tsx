@@ -1,13 +1,15 @@
-import { Check, ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Camera, Check, ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { NAME_MAX, type Profile } from '@/core/players'
+import { hasFace, NAME_MAX, type Profile } from '@/core/players'
 import { cx } from '@/lib/cx'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
+import { keepPhoto } from '@/store/photos'
 import { ROSTER_MAX, useRoster, type RosterPlayer } from '@/store/players'
 import { Avatar } from './Avatar'
 import { Button, IconButton } from './Button'
 import { ProfileForm } from './ProfileForm'
+import { SelfieSheet } from './Selfie'
 import { Sheet } from './Sheet'
 
 /** Liste des joueurs du téléphone : on ajoute, on coche les présents, on range. */
@@ -15,6 +17,8 @@ export function Roster() {
   const { players, add, toggle } = useRoster()
   const [name, setName] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
+  const [shooting, setShooting] = useState(false)
+  const faceless = players.filter((player) => player.active && !hasFace(player)).length
   const full = players.length >= ROSTER_MAX
 
   return (
@@ -93,8 +97,48 @@ export function Roster() {
         ))}
       </ul>
 
+      {faceless > 0 && (
+        <Button
+          tone="glass"
+          className="mt-3"
+          icon={<Camera size={21} />}
+          onClick={() => setShooting(true)}
+        >
+          {faceless > 1 ? `Prendre les ${faceless} selfies` : 'Prendre le selfie'}
+        </Button>
+      )}
+
       <EditSheet player={players.find(({ id }) => id === editing)} onClose={() => setEditing(null)} />
+      <RosterSelfies open={shooting} onClose={() => setShooting(false)} />
     </div>
+  )
+}
+
+/** Fait passer devant la caméra, l'un après l'autre, les présents encore sans visage. */
+export function RosterSelfies({ open, onClose }: { open: boolean; onClose(): void }) {
+  const { players, update } = useRoster()
+  const queue = players.filter((player) => player.active && !hasFace(player))
+  const sitter = queue[0]
+  const settle = (photo: string | null) => {
+    if (!sitter) return
+    update(sitter.id, { photo })
+    if (queue.length === 1) onClose()
+  }
+  return (
+    <SelfieSheet
+      open={open && sitter !== undefined}
+      onClose={onClose}
+      title={`Selfie de ${sitter?.name ?? ''}`}
+      onPhoto={(data) => settle(keepPhoto(data))}
+      onAvatar={() => settle(null)}
+      queue={{
+        left: queue.length,
+        onSkipAll() {
+          for (const { id } of queue) update(id, { photo: null })
+          onClose()
+        },
+      }}
+    />
   )
 }
 
@@ -112,6 +156,7 @@ function EditSheet({ player, onClose }: { player: RosterPlayer | undefined; onCl
 function Editor({ player, onClose }: { player: RosterPlayer; onClose(): void }) {
   const { players, update, move, remove } = useRoster()
   const [draft, setDraft] = useState<Profile>(player)
+  const [camera, setCamera] = useState(false)
   const index = players.findIndex(({ id }) => id === player.id)
 
   return (
@@ -123,6 +168,9 @@ function Editor({ player, onClose }: { player: RosterPlayer; onClose(): void }) 
           update(player.id, patch)
         }}
         onSubmit={onClose}
+        camera={camera}
+        onCamera={setCamera}
+        sitter={player.name}
       />
       <div className="flex items-center gap-2">
         <span className="flex-1 px-1 font-semibold text-ink-2">Place autour de la table</span>

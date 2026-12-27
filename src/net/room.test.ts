@@ -86,6 +86,21 @@ describe('salon', () => {
     expect(looks()).toEqual(before)
   })
 
+  it('transporte l’empreinte des selfies, jamais une valeur farfelue', () => {
+    const { room, join } = setup()
+    const lea = join('Léa')
+    const photos = () => room.snapshot(room.hostId).members.map(({ photo }) => photo)
+    expect(photos()).toEqual([undefined, undefined])
+    room.setProfile(lea, { ...profile('Léa'), photo: '1y5f89iwlew' })
+    expect(photos()[1]).toBe('1y5f89iwlew')
+    expect(room.photoOf(lea)).toBe('1y5f89iwlew')
+    const sneaky = { ...profile('Léa'), photo: 'https://exemple.fr/pixel.gif' }
+    room.setProfile(lea, sneaky)
+    expect(photos()[1]).toBeUndefined()
+    room.setProfile(lea, { ...profile('Léa'), photo: { toString: () => 'x' } as never })
+    expect(photos()[1]).toBeUndefined()
+  })
+
   it('reconnaît une session qui revient sans créer de doublon', () => {
     const { room, join } = setup()
     const max = join('Max')

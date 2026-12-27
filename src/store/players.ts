@@ -1,11 +1,20 @@
 import { create } from 'zustand'
 import type { Player, PlayerId } from '@/core/engine'
-import { freeAvatar, freeColor, NAME_MAX, uniqueName, type Profile } from '@/core/players'
+import {
+  asPlayer,
+  freeAvatar,
+  freeColor,
+  NAME_MAX,
+  uniqueName,
+  type Profile,
+} from '@/core/players'
 import { randomId } from '@/core/random'
 import { clean } from '@/core/text'
 import { load, save } from '@/lib/storage'
+import { prunePhotos } from './photos'
 
-export interface RosterPlayer extends Player {
+export interface RosterPlayer extends Profile {
+  id: PlayerId
   /** Joue ce soir. Les absents restent dans la liste pour la prochaine fois. */
   active: boolean
 }
@@ -80,12 +89,8 @@ export const useRoster = create<Roster>((set, get) => ({
   },
 }))
 
-useRoster.subscribe(({ players }) => save('joueurs', players))
-
 export function activePlayers(players: readonly RosterPlayer[]): Player[] {
-  return players
-    .filter((player) => player.active)
-    .map(({ id, name, avatar, color }) => ({ id, name, avatar, color }))
+  return players.filter((player) => player.active).map(asPlayer)
 }
 
 interface ProfileStore {
@@ -103,7 +108,21 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   setProfile: (patch) => set({ profile: { ...get().profile, ...patch } }),
 }))
 
-useProfile.subscribe(({ profile }) => save('profil', profile))
+/** Une photo remplacée ou un joueur retiré ne laissent rien derrière eux. */
+function tidyPhotos(): void {
+  const people = [...useRoster.getState().players, useProfile.getState().profile]
+  prunePhotos(new Set(people.flatMap(({ photo }) => photo ?? [])))
+}
+
+useRoster.subscribe(({ players }) => {
+  save('joueurs', players)
+  tidyPhotos()
+})
+
+useProfile.subscribe(({ profile }) => {
+  save('profil', profile)
+  tidyPhotos()
+})
 
 /** Clé de reconnexion : prouve à l'hôte que c'est bien le même téléphone. */
 export function sessionId(): string {

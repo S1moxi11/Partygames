@@ -1,5 +1,6 @@
 import type { DataConnection, Peer } from 'peerjs'
 import type { PlayerId } from '@/core/engine'
+import { isPhoto, photoMark } from '@/core/photo'
 import type { Profile } from '@/core/players'
 import { applyOps, diff, type Json } from './patch'
 import { createPeer, roomPeerId } from './peer'
@@ -8,6 +9,7 @@ import {
   decode,
   encode,
   PROTOCOL,
+  type Album,
   type GuestMessage,
   type HostMessage,
   type RejectReason,
@@ -44,6 +46,7 @@ export class GuestLink {
   private code: string
   private session: string
   private profile: Profile
+  private album: Album
   private events: GuestEvents
   private peer: Peer | null = null
   private conn: DataConnection | null = null
@@ -56,6 +59,8 @@ export class GuestLink {
   private nextActionId = 1
   /** Actions pas encore confirmées, renvoyées après une coupure. */
   private outbox: Extract<GuestMessage, { t: 'action' }>[] = []
+  /** Selfies déjà réclamés sur la connexion en cours. */
+  private wanted = new Set<string>()
   private offset = 0
   private bestRtt = Infinity
   private dialTimer: ReturnType<typeof setTimeout> | undefined
@@ -68,12 +73,14 @@ export class GuestLink {
     code: string,
     session: string,
     profile: Profile,
+    album: Album,
     events: GuestEvents,
     returning: boolean,
   ) {
     this.code = code
     this.session = session
     this.profile = profile
+    this.album = album
     this.events = events
     this.everJoined = returning
   }
@@ -257,6 +264,7 @@ export class GuestLink {
         this.everJoined = true
         this.bestRtt = Infinity
         this.offset = message.now - Date.now()
+        this.wanted.clear()
         this.replace(message.state)
         this.nextActionId = Math.max(this.nextActionId, message.ack + 1)
         this.outbox = this.outbox.filter((action) => action.id > message.ack)
@@ -284,6 +292,16 @@ export class GuestLink {
       case 'live':
         this.events.onLive(message.d, message.from)
         break
+      case 'want': {
+        const mine = this.profile.photo && this.album.get(this.profile.photo)
+        if (mine) this.transmit({ t: 'photo', data: mine })
+        break
+      }
+      case 'photo': {
+        const mark = isPhoto(message.data) ? photoMark(message.data) : ''
+        if (this.wanted.has(mark)) this.album.add(mark, message.data)
+        break
+      }
       case 'reject':
         this.finish(message.reason)
         break
@@ -315,7 +333,17 @@ export class GuestLink {
   }
 
   private publish(): void {
-    this.events.onSnapshot(this.state as unknown as Snapshot)
+    const snapshot = this.state as unknown as Snapshot
+    this.askPhotos(snapshot)
+    this.events.onSnapshot(snapshot)
+  }
+
+  private askPhotos({ members, match }: Snapshot): void {
+    const marks = new Set([...members, ...(match?.players ?? [])].flatMap(({ photo }) => photo ?? []))
+    const missing = [...marks].filter((mark) => !this.album.has(mark) && !this.wanted.has(mark))
+    if (missing.length === 0) return
+    for (const mark of missing) this.wanted.add(mark)
+    this.transmit({ t: 'want', marks: missing })
   }
 
   // ─── Envoi ─────────────────────────────────────────────────────────────

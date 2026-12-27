@@ -1,6 +1,7 @@
-import { BookOpen, Pencil } from 'lucide-react'
+import { BookOpen, Camera, Pencil } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import { hasFace } from '@/core/players'
 import { countProblem } from '@/games/count'
 import { GAMES } from '@/games/registry'
 import { isGameId } from '@/games/types'
@@ -14,7 +15,7 @@ import { Button, IconButton } from '@/ui/Button'
 import { GameLoading } from '@/ui/GameFrame'
 import { Rules } from '@/ui/GameParts'
 import { Page, SectionTitle } from '@/ui/layout'
-import { Roster } from '@/ui/Roster'
+import { Roster, RosterSelfies } from '@/ui/Roster'
 import { Sheet } from '@/ui/Sheet'
 
 /** Réglages d'une partie sur un seul téléphone. */
@@ -26,7 +27,7 @@ export function LocalSetup() {
   const players = useMemo(() => activePlayers(roster), [roster])
   const { module, failed, retry } = useGame(id)
   const [config, setConfig] = useConfig(id, module, players, 'local')
-  const [sheet, setSheet] = useState<'joueurs' | 'regles' | null>(null)
+  const [sheet, setSheet] = useState<'joueurs' | 'regles' | 'selfies' | null>(null)
   const [busy, setBusy] = useState(false)
   const [scored, setScored] = useState(
     () => id !== null && Object.values(localScores(id)).some((score) => score > 0),
@@ -36,6 +37,7 @@ export function LocalSetup() {
   const game = GAMES[id]
   const problem =
     countProblem(id, players.length) ?? module?.problem?.(config, players, 'local') ?? null
+  const posed = roster.every((player) => !player.active || hasFace(player))
 
   const launch = async () => {
     setBusy(true)
@@ -61,9 +63,15 @@ export function LocalSetup() {
       footer={
         <>
           {problem && <p className="text-center text-warn">{problem}</p>}
-          <Button size="lg" disabled={!module || problem !== null || busy} onClick={launch}>
-            Lancer la partie
-          </Button>
+          {posed || problem ? (
+            <Button size="lg" disabled={!module || problem !== null || busy} onClick={launch}>
+              Lancer la partie
+            </Button>
+          ) : (
+            <Button size="lg" icon={<Camera />} onClick={() => setSheet('selfies')}>
+              Les selfies d’abord
+            </Button>
+          )}
         </>
       }
     >
@@ -117,6 +125,7 @@ export function LocalSetup() {
       <Sheet open={sheet === 'regles'} onClose={() => setSheet(null)} title="Règles">
         <Rules game={game} />
       </Sheet>
+      <RosterSelfies open={sheet === 'selfies'} onClose={() => setSheet(null)} />
     </Page>
   )
 }

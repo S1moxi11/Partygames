@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { Player } from '@/core/engine'
+import type { Profile } from '@/core/players'
 import { cx } from '@/lib/cx'
+import { usePhotos } from '@/store/photos'
 
 const SIZES = {
   xs: 'size-7 text-sm ring-[1.5px]',
@@ -11,13 +13,15 @@ const SIZES = {
 } as const
 
 interface Props {
-  player: Pick<Player, 'avatar' | 'color'>
+  player: Pick<Profile, 'avatar' | 'color' | 'photo'>
   size?: keyof typeof SIZES
   dim?: boolean
   className?: string
 }
 
+/** Portrait cerclé de la couleur du joueur. L'avatar tient lieu de photo absente ou en route. */
 export function Avatar({ player, size = 'md', dim, className }: Props) {
+  const photo = usePhotos(({ images }) => (player.photo ? images[player.photo] : undefined))
   return (
     <span
       aria-hidden
@@ -30,7 +34,16 @@ export function Avatar({ player, size = 'md', dim, className }: Props) {
         className,
       )}
     >
-      {player.avatar}
+      {photo ? (
+        <img
+          src={photo}
+          alt=""
+          draggable={false}
+          className="pointer-events-none size-full rounded-full object-cover"
+        />
+      ) : (
+        player.avatar
+      )}
     </span>
   )
 }

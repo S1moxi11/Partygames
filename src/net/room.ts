@@ -1,6 +1,8 @@
 import type { Player, PlayerId, Scores } from '@/core/engine'
 import { Match, type MatchData, type Services } from '@/core/match'
+import { isMark } from '@/core/photo'
 import {
+  asPlayer,
   AVATARS,
   COLORS,
   freeAvatar,
@@ -58,7 +60,7 @@ export class Room {
 
   static open(code: string, session: string, profile: Profile, services: Services): Room {
     const id = randomId(8)
-    const player = { id, ...sanitizeProfile(profile) }
+    const player = asPlayer({ id, ...sanitizeProfile(profile) })
     return new Room(
       {
         code,
@@ -141,7 +143,7 @@ export class Room {
       // En pleine partie, on ne change ni nom ni couleur sous les yeux des autres.
       this.patchMember(id, {
         online: true,
-        player: this.match ? known.player : { id, ...player },
+        player: this.match ? known.player : asPlayer({ id, ...player }),
       })
       return { ok: true, id }
     }
@@ -149,7 +151,7 @@ export class Room {
     if (this.data.members.length >= MAX_MEMBERS) return { ok: false, reason: 'complet' }
 
     const id = randomId(8)
-    const player = { id, ...this.uniqueProfile(profile, id) }
+    const player = asPlayer({ id, ...this.uniqueProfile(profile, id) })
     this.update({ members: [...this.data.members, { session, player, online: true, ack: 0 }] })
     return { ok: true, id }
   }
@@ -170,12 +172,13 @@ export class Room {
       name: uniqueName(safe.name, names),
       avatar: keep(safe.avatar, mine?.avatar, avatars) ?? freeAvatar(avatars, Math.random()),
       color: keep(safe.color, mine?.color, colors) ?? freeColor(colors),
+      photo: safe.photo,
     }
   }
 
   setProfile(id: PlayerId, profile: Profile): void {
     if (this.match || !this.member(id)) return
-    this.patchMember(id, { player: { id, ...this.uniqueProfile(profile, id) } })
+    this.patchMember(id, { player: asPlayer({ id, ...this.uniqueProfile(profile, id) }) })
   }
 
   setOnline(id: PlayerId, online: boolean): void {
@@ -198,6 +201,11 @@ export class Room {
     if (!member || id === this.data.hostId) return
     this.data = { ...this.data, banned: [...this.data.banned, member.session] }
     this.leave(id)
+  }
+
+  /** Empreinte du selfie d'un membre. */
+  photoOf(id: PlayerId): string | undefined {
+    return this.member(id)?.player.photo
   }
 
   /** Joueurs présents : ce sont eux qui jouent la prochaine manche. */
@@ -323,5 +331,6 @@ function sanitizeProfile(profile: Profile): Profile {
     name: clean(raw.name, NAME_MAX) || 'Anonyme',
     avatar: AVATARS.find((avatar) => avatar === raw.avatar) ?? AVATARS[0],
     color: COLORS.find((color) => color === raw.color) ?? COLORS[0],
+    photo: isMark(raw.photo) ? raw.photo : null,
   }
 }

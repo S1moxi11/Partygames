@@ -37,7 +37,7 @@ function readingTime(page: Page | undefined): number {
 }
 
 /** Les chaînes défilent page par page, en même temps sur tous les écrans. */
-function Album({ view, mode, host, players, send, live }: Props) {
+function Album({ view, me, mode, host, players, send, live }: Props) {
   const album = view.album
   const [auto, setAuto] = useState(false)
   const end = useRef<HTMLDivElement>(null)
@@ -68,7 +68,7 @@ function Album({ view, mode, host, players, send, live }: Props) {
     <Stage
       footer={
         <>
-          {mode === 'online' && <Reactions live={live} />}
+          {mode === 'online' && <Reactions live={live} players={players} me={me} />}
           {host ? (
             <div className="flex items-center gap-2">
               <IconButton

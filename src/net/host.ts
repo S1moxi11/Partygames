@@ -1,12 +1,15 @@
 import type { DataConnection, Peer } from 'peerjs'
 import type { PlayerId } from '@/core/engine'
+import { isMark, isPhoto, photoMark } from '@/core/photo'
 import { diff, toJson, type Json } from './patch'
 import { createPeer, roomPeerId } from './peer'
 import {
   BEAT,
   decode,
   encode,
+  MAX_MEMBERS,
   PROTOCOL,
+  type Album,
   type GuestMessage,
   type HostMessage,
 } from './protocol'
@@ -28,6 +31,8 @@ interface Guest {
   lastSeen: number
   /** Silencieux : on cesse d'émettre, il recevra un état complet à son retour. */
   silent: boolean
+  /** Selfies qu'il a réclamés et qui ne sont pas encore arrivés jusqu'ici. */
+  owed: Set<string>
 }
 
 export interface HostEvents {
@@ -47,6 +52,7 @@ const RETRY = [400, 1_000, 2_000, 4_000, 8_000]
 export class HostLink {
   private room: Room
   private token: string
+  private album: Album
   private events: HostEvents
   private peer: Peer | null = null
   private guests = new Set<Guest>()
@@ -60,9 +66,10 @@ export class HostLink {
   private hiddenAt = 0
   private lastCheck = 0
 
-  constructor(room: Room, token: string, events: HostEvents, resumed: boolean) {
+  constructor(room: Room, token: string, album: Album, events: HostEvents, resumed: boolean) {
     this.room = room
     this.token = token
+    this.album = album
     this.events = events
     this.everOpened = resumed
   }
@@ -202,7 +209,14 @@ export class HostLink {
   // ─── Invités ───────────────────────────────────────────────────────────
 
   private accept(conn: DataConnection): void {
-    const guest: Guest = { conn, id: null, sent: null, lastSeen: Date.now(), silent: false }
+    const guest: Guest = {
+      conn,
+      id: null,
+      sent: null,
+      lastSeen: Date.now(),
+      silent: false,
+      owed: new Set(),
+    }
     this.guests.add(guest)
     conn.on('data', (data) => this.receive(guest, data))
     conn.on('close', () => this.drop(guest))
@@ -252,6 +266,13 @@ export class HostLink {
         break
       case 'profile':
         this.room.setProfile(id, message.profile)
+        this.askPhoto(guest)
+        break
+      case 'want':
+        this.lendPhotos(guest, message.marks)
+        break
+      case 'photo':
+        this.receivePhoto(id, message.data)
         break
       case 'live':
         this.live(message.d, id)
@@ -292,6 +313,35 @@ export class HostLink {
       now: Date.now(),
       state: guest.sent,
     })
+    this.askPhoto(guest)
+  }
+
+  // ─── Selfies ───────────────────────────────────────────────────────────
+
+  /** Réclame le selfie d'un arrivant, sauf si on l'a déjà. */
+  private askPhoto(guest: Guest): void {
+    const mark = guest.id && this.room.photoOf(guest.id)
+    if (mark && !this.album.has(mark)) this.send(guest, { t: 'want', marks: [mark] })
+  }
+
+  /** L'image doit être celle que le joueur a annoncée dans son profil. */
+  private receivePhoto(id: PlayerId, data: unknown): void {
+    const mark = this.room.photoOf(id)
+    if (!mark || !isPhoto(data) || photoMark(data) !== mark) return
+    this.album.add(mark, data)
+    for (const guest of this.guests) {
+      if (guest.owed.delete(mark)) this.send(guest, { t: 'photo', data })
+    }
+  }
+
+  private lendPhotos(guest: Guest, marks: unknown): void {
+    if (!Array.isArray(marks)) return
+    for (const mark of marks.slice(0, MAX_MEMBERS * 2)) {
+      if (!isMark(mark)) continue
+      const data = this.album.get(mark)
+      if (data) this.send(guest, { t: 'photo', data })
+      else guest.owed.add(mark)
+    }
   }
 
   private refuse(guest: Guest, message: HostMessage): void {
