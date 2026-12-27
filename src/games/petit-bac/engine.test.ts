@@ -46,26 +46,71 @@ describe('Le Petit Bac', () => {
     expect(b.state.gained).toEqual({ j1: 5, j2: 3, j3: 4 })
   })
 
-  it('laisse la majorité des pouces trancher', () => {
+  const line = (b: B, id: string) => b.view(id).sheet!.find((item) => item.player === id)!
+
+  /** Une réponse « Mxzr » pour j1, « Zoé » pour j2, rien pour les autres. */
+  function review(count: number, mode: 'online' | 'local' = 'online') {
+    const b = bench({}, count, mode)
+    begin(b)
+    if (mode === 'local') b.act(null, { type: 'partir' })
+    for (const id of b.state.ids) {
+      if (mode === 'local') b.act(id, { type: 'taken' })
+      const word = id === 'j1' ? 'Mxzr' : id === 'j2' ? 'Zoé' : ''
+      b.act(id, { type: 'rendre', answers: [word, '', ''] })
+    }
+    expect(b.state.phase).toBe('correction')
+    return b
+  }
+
+  it('demande la majorité des autres joueurs pour renverser un verdict', () => {
+    const b = review(5)
+    // La première lettre donne le verdict de départ. Quatre juges : il en faut trois.
+    expect(line(b, 'j1')).toMatchObject({ valid: true, needed: 3 })
+    expect(line(b, 'j2')).toMatchObject({ valid: false, needed: 3 })
+    b.act('j2', { type: 'juger', player: 'j1', ok: false })
+    b.act('j3', { type: 'juger', player: 'j1', ok: false })
+    expect(line(b, 'j1')).toMatchObject({ valid: true, downs: 2, points: 2 })
+    b.act('j4', { type: 'juger', player: 'j1', ok: false })
+    expect(line(b, 'j1')).toMatchObject({ valid: false, downs: 3, points: 0 })
+    // Un second appui retire son vote.
+    b.act('j4', { type: 'juger', player: 'j1', ok: false })
+    expect(line(b, 'j1')).toMatchObject({ valid: true, downs: 2 })
+    // Et une réponse refusée d'office peut être repêchée.
+    for (const id of ['j1', 'j3', 'j5']) b.act(id, { type: 'juger', player: 'j2', ok: true })
+    expect(line(b, 'j2')).toMatchObject({ valid: true, ups: 3, points: 2 })
+  })
+
+  it('interdit de juger sa propre réponse', () => {
+    const b = review(3)
+    expect(b.act('j2', { type: 'juger', player: 'j2', ok: true })).toBe(false)
+    expect(b.act('j1', { type: 'juger', player: 'j1', ok: false })).toBe(false)
+    expect(line(b, 'j2')).toMatchObject({ valid: false, ups: 0, mine: null })
+    // Deux juges possibles, donc deux voix : la sienne n'aide pas à les réunir.
+    b.act('j1', { type: 'juger', player: 'j2', ok: true })
+    expect(line(b, 'j2')).toMatchObject({ valid: false, ups: 1, needed: 2 })
+    b.act('j3', { type: 'juger', player: 'j2', ok: true })
+    expect(line(b, 'j2').valid).toBe(true)
+  })
+
+  it('n’attend pas la voix d’un absent, mais l’écoute s’il revient', () => {
     const b = bench()
     begin(b)
     b.act('j1', { type: 'rendre', answers: ['Mxzr', '', ''] })
-    b.act('j2', { type: 'rendre', answers: ['Zoé', '', ''] })
-    b.act('j3', { type: 'rendre', answers: ['', '', ''] })
-    const line = (id: string) => b.view('j1').sheet!.find((item) => item.player === id)!
-    expect(line('j1').valid).toBe(true)
-    expect(line('j2').valid).toBe(false)
+    b.act('j2', { type: 'rendre', answers: ['', '', ''] })
+    b.host({ type: 'force' })
+    expect(line(b, 'j1').needed).toBe(1)
     b.act('j2', { type: 'juger', player: 'j1', ok: false })
-    expect(line('j1')).toMatchObject({ valid: false, downs: 1, points: 0 })
-    b.act('j1', { type: 'juger', player: 'j1', ok: true })
-    expect(line('j1').valid).toBe(true)
-    b.act('j3', { type: 'juger', player: 'j1', ok: false })
-    expect(line('j1').valid).toBe(false)
-    // Un second appui retire son vote.
-    b.act('j3', { type: 'juger', player: 'j1', ok: false })
-    expect(line('j1')).toMatchObject({ valid: true, ups: 1, downs: 1 })
-    b.act('j3', { type: 'juger', player: 'j3', ok: true })
-    expect(line('j3').valid).toBe(false)
+    expect(line(b, 'j1').valid).toBe(false)
+    b.act('j3', { type: 'juger', player: 'j1', ok: true })
+    expect(line(b, 'j1')).toMatchObject({ valid: true, needed: 2, ups: 1, downs: 1 })
+  })
+
+  it('laisse la tablée trancher d’une seule voix en 1 téléphone', () => {
+    const b = review(4, 'local')
+    b.act(null, { type: 'juger', player: 'j1', ok: false })
+    expect(b.view(null).sheet![0]).toMatchObject({ valid: false, mine: false })
+    b.act(null, { type: 'juger', player: 'j2', ok: true })
+    expect(b.view(null).sheet![1]).toMatchObject({ valid: true, mine: true })
   })
 
   it('laisse dix secondes aux autres quand quelqu’un a tout rempli', () => {

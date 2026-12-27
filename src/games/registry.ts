@@ -195,7 +195,7 @@ export const GAMES: Record<GameId, GameInfo> = {
       },
       {
         title: 'On juge ensemble',
-        text: 'Les réponses défilent catégorie par catégorie. Pouce vert, pouce rouge : la majorité tranche.',
+        text: 'Les réponses défilent catégorie par catégorie. Pouce vert, pouce rouge : la majorité des autres joueurs tranche. Personne ne juge sa propre réponse.',
       },
       {
         title: 'Les points',

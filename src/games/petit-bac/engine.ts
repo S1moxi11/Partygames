@@ -77,6 +77,8 @@ export interface SheetLine {
   points: number
   ups: number
   downs: number
+  /** Pouces à réunir, parmi les autres joueurs, pour changer le verdict. */
+  needed: number
   mine: boolean | null
 }
 
@@ -168,13 +170,26 @@ function submit(state: S, id: PlayerId, ctx: Ctx, answers?: string[]): S {
   return next
 }
 
-/** La majorité des pouces tranche. Sans vote, la première lettre suffit. */
-function isValid(state: S, category: number, author: PlayerId): boolean {
+/** En 1 téléphone, la tablée n'a qu'une voix, et elle fait foi. */
+const TABLE = 'table'
+
+/**
+ * Jugement d'une réponse. La première lettre donne un verdict provisoire, que
+ * seule la majorité des autres joueurs peut renverser : l'auteur ne compte pas,
+ * et un absent n'est attendu que s'il a rendu sa copie.
+ */
+function judge(state: S, category: number, author: PlayerId) {
   const answer = state.answers[author]?.[category] ?? ''
-  if (!answer) return false
-  const verdicts = Object.values(state.votes[category]?.[author] ?? {})
-  const balance = verdicts.reduce((total, ok) => total + (ok ? 1 : -1), 0)
-  return balance === 0 ? startsWithLetter(answer, state.letter) : balance > 0
+  const { [TABLE]: table, ...verdicts } = state.votes[category]?.[author] ?? {}
+  const jury = state.ids.filter(
+    (id) => id !== author && (id in verdicts || state.done.includes(id)),
+  )
+  const ups = jury.filter((id) => verdicts[id] === true).length
+  const downs = jury.filter((id) => verdicts[id] === false).length
+  const needed = Math.floor(jury.length / 2) + 1
+  const plausible = startsWithLetter(answer, state.letter)
+  const accepted = table ?? (plausible ? downs < needed : ups >= needed)
+  return { answer, ups, downs, needed, valid: answer !== '' && accepted }
 }
 
 /** Points d'une catégorie : 2 si la réponse est unique, 1 si elle est partagée. */
@@ -183,7 +198,7 @@ export function categoryPoints(state: S, category: number): Scores {
     return Object.fromEntries(state.ids.map((id) => [id, state.marks[id]?.[category] ?? 0]))
   }
   const keys = new Map<string, number>()
-  const valid = state.ids.filter((id) => isValid(state, category, id))
+  const valid = state.ids.filter((id) => judge(state, category, id).valid)
   const keyOf = (id: PlayerId) => answerKey(state.answers[id]![category]!)
   for (const id of valid) keys.set(keyOf(id), (keys.get(keyOf(id)) ?? 0) + 1)
   return Object.fromEntries(
@@ -228,9 +243,9 @@ function reduce(state: S, action: PetitBacAction | CommonAction, ctx: ActionCtx)
 
     case 'correction': {
       if (action.type === 'juger') {
-        // En 1 téléphone, la tablée juge d'une seule voix.
-        const voter = ctx.mode === 'local' ? 'table' : player
-        if (!voter || !state.ids.includes(action.player)) return state
+        const voter = ctx.mode === 'local' ? TABLE : player
+        // Personne ne juge sa propre réponse, même en trafiquant son téléphone.
+        if (!voter || voter === action.player || !state.ids.includes(action.player)) return state
         const current = state.votes[state.category]?.[action.player] ?? {}
         const { [voter]: previous, ...others } = current
         const verdicts = previous === action.ok ? others : { ...others, [voter]: action.ok }
@@ -342,15 +357,11 @@ export const engine: GameEngine<S, PetitBacAction, PetitBacView, PetitBacConfig>
         state.phase === 'correction'
           ? state.ids.map((id) => {
               const verdicts = state.votes[state.category]?.[id] ?? {}
-              const values = Object.values(verdicts)
               return {
                 player: id,
-                answer: state.answers[id]?.[state.category] ?? '',
-                valid: isValid(state, state.category, id),
+                ...judge(state, state.category, id),
                 points: points[id] ?? 0,
-                ups: values.filter(Boolean).length,
-                downs: values.filter((ok) => !ok).length,
-                mine: verdicts[viewer ?? 'table'] ?? null,
+                mine: verdicts[viewer ?? TABLE] ?? null,
               }
             })
           : null,

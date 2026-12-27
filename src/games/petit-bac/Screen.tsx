@@ -311,7 +311,9 @@ function Review(props: Props) {
             </Button>
           </div>
         ) : (
-          <p className="py-3 text-center text-ink-2">Vote avec les pouces, l’hôte tourne la page.</p>
+          <p className="py-3 text-center text-balance text-ink-2">
+            Juge les réponses des autres, l’hôte tourne la page.
+          </p>
         )
       }
     >
@@ -341,6 +343,7 @@ function Review(props: Props) {
 
 function AnswerLine({ line, players, me, mode, send }: Props & { line: SheetLine }) {
   const player = findPlayer(players, line.player)
+  const mine = line.player === me
   const canJudge = line.answer !== '' && (me !== null || mode === 'local')
   const thumb = (ok: boolean) => {
     const active = line.mine === ok
@@ -364,8 +367,8 @@ function AnswerLine({ line, players, me, mode, send }: Props & { line: SheetLine
       >
         <Icon size={21} />
         {count > 0 && mode === 'online' && (
-          <span className="absolute -top-1.5 -right-1.5 grid size-5.5 place-items-center rounded-full bg-night-3 text-xs font-bold text-ink ring-1 ring-white/25">
-            {count}
+          <span className="absolute -top-1.5 -right-1.5 grid h-5.5 min-w-5.5 place-items-center rounded-full bg-night-3 px-1.5 text-xs font-bold text-ink ring-1 ring-white/25">
+            {count}/{line.needed}
           </span>
         )}
       </button>
@@ -396,8 +399,22 @@ function AnswerLine({ line, players, me, mode, send }: Props & { line: SheetLine
       >
         {line.points}
       </span>
-      {thumb(true)}
-      {thumb(false)}
+      {mine ? (
+        <span className="flex w-26.5 shrink-0 flex-col items-center gap-1 text-sm text-ink-3">
+          <Badge>Ta réponse</Badge>
+          {line.ups + line.downs > 0 && (
+            <span className="flex items-center gap-1 font-semibold">
+              <ThumbsUp size={14} aria-label="Pour" /> {line.ups}
+              <ThumbsDown size={14} aria-label="Contre" className="ml-1.5" /> {line.downs}
+            </span>
+          )}
+        </span>
+      ) : (
+        <>
+          {thumb(true)}
+          {thumb(false)}
+        </>
+      )}
     </li>
   )
 }
