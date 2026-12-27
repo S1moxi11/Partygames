@@ -328,6 +328,35 @@ export const GAMES: Record<GameId, GameInfo> = {
     ],
     load: () => import('./meme').then((m) => m.default),
   },
+  'blanc-manger': {
+    id: 'blanc-manger',
+    name: 'Blanc-Manger Coco',
+    tagline: 'Une phrase à trou, une main indéfendable.',
+    accent: '#f2ecff',
+    modes: ['local', 'online'],
+    min: 3,
+    max: 12,
+    duration: '25 min',
+    rules: [
+      {
+        title: 'Un Maître par manche',
+        text: 'Le Maître lit la carte bleue, une phrase à un ou deux trous. Le rôle tourne à chaque manche.',
+      },
+      {
+        title: 'Choisis ta carte blanche',
+        text: 'Les autres complètent la phrase avec une carte de leur main, en secret. Deux trous ? Deux cartes, dans l’ordre. Une fois par partie, tu peux changer toute ta main.',
+      },
+      {
+        title: 'Le Maître tranche',
+        text: 'Les réponses sont mélangées et lues une par une, sans nom. La plus drôle rapporte un point.',
+      },
+      {
+        title: 'Le Hasard s’invite',
+        text: 'Si tu l’actives, une carte tirée du paquet se glisse parmi les réponses. Si elle gagne, honte à la tablée.',
+      },
+    ],
+    load: () => import('./blanc-manger').then((m) => m.default),
+  },
 }
 
 export const GAME_LIST: GameInfo[] = GAME_IDS.map((id) => GAMES[id])

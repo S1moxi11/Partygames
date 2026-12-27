@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { fillBlanks } from '@/core/french'
 import { normalize } from '@/core/text'
+import blancManger from './blanc-manger.json'
 import bombe from './bombe.json'
 import fauxArtiste from './faux-artiste.json'
 import gages from './gages.json'
@@ -26,6 +28,8 @@ const lists: Record<string, string[]> = {
   'telephone-dessine (hot)': phrases('hot'),
   'petit-bac': petitBac.categories,
   insight: insight.map(({ texte }) => texte),
+  'blanc-manger (bleues)': blancManger.bleues.map(({ texte }) => texte),
+  'blanc-manger (blanches)': blancManger.blanches.map(({ texte }) => texte),
   'meme (thèmes)': meme.themes,
   'meme (idées)': [...meme.situations, ...meme.etiquettes, ...meme.repliques],
   'loup-garou': [
@@ -67,6 +71,45 @@ describe('bases de données', () => {
   it('utilise l’apostrophe typographique partout', () => {
     for (const items of Object.values(lists)) {
       for (const item of items) expect(item).not.toContain("'")
+    }
+  })
+
+  it('Blanc-Manger Coco : assez de cartes dans chaque ambiance', () => {
+    const count = (cards: { ambiance: string }[], moods: string[]) =>
+      cards.filter(({ ambiance }) => moods.includes(ambiance)).length
+    const { bleues, blanches } = blancManger
+    expect(count(bleues, ['fun', 'sage'])).toBeGreaterThanOrEqual(80)
+    expect(count(blanches, ['fun', 'sage'])).toBeGreaterThanOrEqual(200)
+    expect(count(bleues, ['fun', 'hot'])).toBeGreaterThanOrEqual(80)
+    expect(count(blanches, ['fun', 'hot'])).toBeGreaterThanOrEqual(200)
+    // Douze joueurs, dix cartes chacun : il doit encore rester de quoi piocher.
+    expect(count(blanches, ['fun'])).toBeGreaterThanOrEqual(240)
+    expect(count([...bleues, ...blanches], ['fun', 'sage', 'hot'])).toBe(bleues.length + blanches.length)
+  })
+
+  it('Blanc-Manger Coco : ni famille ni enfance dans le mélange 18+', () => {
+    const family =
+      /(?<!\p{L})(enfants?|enfance|bébés?|gamine?s?|ados?|écoles?|mère|père|parents|famille|mamie|papi|papa|maman|tonton|cousine?s?|frères?|sœurs?|petits-enfants)(?!\p{L})/iu
+    const mixed = [...blancManger.bleues, ...blancManger.blanches].filter(
+      ({ ambiance }) => ambiance !== 'sage',
+    )
+    expect(mixed.filter(({ texte }) => family.test(texte))).toEqual([])
+  })
+
+  it('Blanc-Manger Coco : toute blanche entre dans toute bleue sans faute de liaison', () => {
+    const clash = /(?:^|[\s’])(?:(?:de|à) les?|de des|(?:de|que) une?) /i
+    for (const { texte: blue } of blancManger.bleues) {
+      const holes = blue.split('___').length - 1
+      expect([1, 2]).toContain(holes)
+      for (const { texte: card } of blancManger.blanches) {
+        const pieces = fillBlanks(blue, Array<string>(holes).fill(card))
+        expect(pieces.filter(({ blank }) => blank !== null)).toHaveLength(holes)
+        pieces.forEach(({ text, blank }, i) => {
+          // Seule la jonction compte : quelques lettres de part et d'autre.
+          const joint = blank === null ? '' : pieces[i - 1]!.text.slice(-6) + text.slice(0, 5)
+          if (clash.test(joint)) throw new Error(`« ${pieces.map((p) => p.text).join('')} »`)
+        })
+      }
     }
   })
 })

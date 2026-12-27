@@ -107,6 +107,13 @@ const ICONS: Record<GameId, ReactNode> = {
       <path d="M22 34.5h20c0 5-4.5 8-10 8s-10-3-10-8Z" />
     </>
   ),
+  'blanc-manger': (
+    <>
+      <path d="M13.5 17h21a5 5 0 0 1 5 5v29a5 5 0 0 1-5 5h-21a5 5 0 0 1-5-5V22a5 5 0 0 1 5-5Z" />
+      <path d="M20 11.5 44.5 8a5 5 0 0 1 5.6 4.2L54.8 42a5 5 0 0 1-4.2 5.6l-5.6.8" />
+      <path d="M15.5 26.5h17M15.5 34h9.5M15.5 47.5h17" />
+    </>
+  ),
 }
 
 interface IconProps {

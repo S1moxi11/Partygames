@@ -228,6 +228,9 @@
     var(--color-night);
 }
 
+/* Petits écrans, ou clavier ouvert : la hauteur se compte. */
+@custom-variant short (@media (max-height: 700px));
+
 @utility glass {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.045));
   border: 1px solid rgb(255 255 255 / 0.1);
