@@ -84,7 +84,10 @@ export class Room {
       online: member.player.id === data.hostId,
     }))
     const room = new Room({ ...data, members, match: null }, services)
-    if (data.match && module) room.match = new Match(module, services, data.match)
+    // Partie d'une ancienne version : le salon reprend, sans elle.
+    if (data.match && module && !module.outdated?.(data.match.state)) {
+      room.match = new Match(module, services, data.match)
+    }
     const now = room.now()
     for (const { player, online } of members) if (!online) room.awaySince.set(player.id, now)
     return room

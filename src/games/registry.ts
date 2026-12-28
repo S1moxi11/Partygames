@@ -315,7 +315,7 @@ export const GAMES: Record<GameId, GameInfo> = {
       },
       {
         title: 'Écris ta légende',
-        text: 'Touche une zone de l’image et remplis-la. Rien ne vient ? L’ampoule te souffle une idée.',
+        text: 'Touche une zone de l’image et écris ce qui te passe par la tête. Une seule zone remplie suffit.',
       },
       {
         title: 'Vote sans pitié',

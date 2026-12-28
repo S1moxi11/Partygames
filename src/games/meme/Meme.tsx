@@ -1,15 +1,12 @@
-import { useEffect, useState, type Ref } from 'react'
+import { useEffect, useState } from 'react'
 import { cx } from '@/lib/cx'
-import { ART } from './art'
 import { captionOf, letter, STYLES, type Measure } from './lettering'
-import { SIZE, templateOf, type TemplateId, type Zone } from './templates'
+import { PHOTOS } from './photos'
+import { templateOf, type Zone } from './templates'
 
 let ready = false
-/** Les deux polices des légendes, chargées à la première image. */
-export const fonts = Promise.all([
-  document.fonts.load('40px Anton'),
-  document.fonts.load('800 40px Bricolage'),
-]).then(
+/** La police des capitales, chargée à la première image. L'autre est déjà dans le téléphone. */
+export const fonts = document.fonts.load('40px Anton').then(
   () => {
     widths.clear()
     ready = true
@@ -31,7 +28,7 @@ export const measure: Measure = (text, look) => {
   return width
 }
 
-/** Redessine une fois les polices arrivées : les largeurs changent. */
+/** Redessine une fois la police arrivée : les largeurs changent. */
 function useFonts() {
   const [loaded, setLoaded] = useState(ready)
   useEffect(() => {
@@ -70,30 +67,29 @@ function Caption({ zone, text }: { zone: Zone; text: string }) {
 interface Props {
   template: string
   texts: readonly string[]
+  /** Tient tout entier dans un carré, quel que soit son format. */
+  boxed?: boolean
   className?: string
-  ref?: Ref<SVGSVGElement>
 }
 
-/** Le dessin et ses légendes. */
-export function Meme({ template, texts, className, ref }: Props) {
+/** La photo, et les légendes des joueurs. */
+export function Meme({ template, texts, boxed, className }: Props) {
   useFonts()
-  const { id, nom, zones } = templateOf(template)
-  const Art = ART[id as TemplateId]
-  const captions = zones.map((zone, i) => captionOf(texts, zone, i))
+  const { id, nom, w, h, zones } = templateOf(template)
+  const captions = zones.map((_, i) => captionOf(texts, i))
   return (
-    <svg
-      ref={ref}
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+    <div
       role="img"
       aria-label={[nom, ...captions.filter(Boolean)].join(', ')}
-      className={cx('block aspect-square w-full overflow-hidden rounded-3xl', className)}
+      style={{ aspectRatio: `${w} / ${h}`, width: boxed && w < h ? `${(w / h) * 100}%` : undefined }}
+      className={cx('relative w-full overflow-hidden rounded-3xl bg-white/7', className)}
     >
-      <Art />
-      <g data-legendes="">
+      <img src={PHOTOS[id]} alt="" draggable={false} className="absolute inset-0 size-full" />
+      <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 size-full">
         {zones.map((zone, i) => (
           <Caption key={zone.nom} zone={zone} text={captions[i]!} />
         ))}
-      </g>
-    </svg>
+      </svg>
+    </div>
   )
 }

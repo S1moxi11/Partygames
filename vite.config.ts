@@ -95,7 +95,7 @@ export default defineConfig(({ command, isPreview }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2,json}'],
           navigateFallback: `${base}index.html`,
           cleanupOutdatedCaches: true,
           clientsClaim: true,

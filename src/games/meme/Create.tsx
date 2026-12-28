@@ -1,6 +1,5 @@
-import { Check, ChevronLeft, ChevronRight, Lightbulb, RefreshCw } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Pencil, RefreshCw } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import data from '@/data/meme.json'
 import type { ScreenProps } from '@/games/types'
 import { cx } from '@/lib/cx'
 import { play } from '@/lib/sound'
@@ -14,7 +13,7 @@ import { useDraft } from '@/ui/useDraft'
 import { WriteBox } from '@/ui/words'
 import type { MemeAction, MemeView } from './engine'
 import { Meme } from './Meme'
-import { SIZE, templateOf, type Zone } from './templates'
+import { templateOf } from './templates'
 
 type Props = ScreenProps<MemeView, MemeAction>
 
@@ -54,21 +53,11 @@ export function Head({
   )
 }
 
-/** Une idée au hasard, à la bonne longueur, différente de celles affichées. */
-function inspire(zone: Zone, texts: readonly string[]): string {
-  const pool = data[`${zone.idee}s`].filter(
-    (text) => text.length <= zone.max && !texts.includes(text),
-  )
-  return pool[Math.floor(Math.random() * pool.length)]!
-}
-
 function Write({ view, me, mode, host, now, send }: Props) {
-  const { aide, zones } = templateOf(view.template)
+  const { aide, w, h, zones } = templateOf(view.template)
   const typing = useKeyboard()
   const field = useRef<HTMLTextAreaElement>(null)
   const [active, setActive] = useState(0)
-  // Dernière idée proposée, qu'une autre peut remplacer sans rien faire perdre.
-  const [idea, setIdea] = useState('')
   // Une ligne par zone : une légende ne contient jamais de retour à la ligne.
   const draft = useDraft(
     ['meme', me, view.round, view.turn, view.template].join('|'),
@@ -90,7 +79,6 @@ function Write({ view, me, mode, host, now, send }: Props) {
     draft.change(texts.map((line, i) => (i === active ? value : line)).join('\n'))
   const go = (index: number, focus = typing) => {
     setActive(index)
-    setIdea('')
     // Le clavier reste ouvert : on enchaîne les légendes sans y penser.
     if (focus) field.current?.focus()
   }
@@ -127,7 +115,7 @@ function Write({ view, me, mode, host, now, send }: Props) {
   )
 
   const above = typing ? (
-    // Clavier ouvert, chaque pixel compte : le dessin et le champ doivent tenir ensemble.
+    // Clavier ouvert, chaque pixel compte : l’image et le champ doivent tenir ensemble.
     <div className="-mt-1 mb-2 flex items-center">
       {steps}
       {limited && (
@@ -175,16 +163,16 @@ function Write({ view, me, mode, host, now, send }: Props) {
           aria-label={`Écrire : ${item.nom}`}
           aria-pressed={i === active}
           className={cx(
-            'absolute grid place-items-center overflow-hidden rounded-xl border-2 px-1 text-center text-[0.8125rem] leading-tight font-bold transition-colors vast:text-lg',
-            i === active ? 'border-accent' : 'border-transparent',
-            empty[i] && !item.defaut && 'bg-black/50 text-white',
-            empty[i] && !item.defaut && i !== active && 'border-dashed border-white/60',
+            'absolute grid place-items-center rounded-xl border-2 transition-colors',
+            i === active ? 'border-accent' : empty[i] ? 'border-dashed border-white' : 'border-transparent',
+            // Lisible sur une photo claire comme sur une photo sombre.
+            (i === active || empty[i]) && 'shadow-[0_0_0_1px_rgb(0_0_0/0.55),inset_0_0_0_1px_rgb(0_0_0/0.55)]',
           )}
           style={{
-            left: `${(item.x / SIZE) * 100}%`,
-            top: `${(item.y / SIZE) * 100}%`,
-            width: `${(item.w / SIZE) * 100}%`,
-            height: `${(item.h / SIZE) * 100}%`,
+            left: `${(item.x / w) * 100}%`,
+            top: `${(item.y / h) * 100}%`,
+            width: `${(item.w / w) * 100}%`,
+            height: `${(item.h / h) * 100}%`,
             transform: item.tilt ? `rotate(${item.tilt}deg)` : undefined,
           }}
           onClick={() => {
@@ -192,7 +180,16 @@ function Write({ view, me, mode, host, now, send }: Props) {
             go(i, true)
           }}
         >
-          {empty[i] && !item.defaut && item.nom}
+          {empty[i] && (
+            <span
+              className={cx(
+                'grid size-7 place-items-center rounded-full bg-black/65',
+                i === active ? 'text-accent' : 'text-white',
+              )}
+            >
+              <Pencil className="size-3.75" />
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -202,28 +199,13 @@ function Write({ view, me, mode, host, now, send }: Props) {
     <BoardStage
       above={above}
       board={board}
+      ratio={w / h}
       min="min-h-28"
       footer={
         !typing && (
-          <div className="flex gap-2.5">
-            <Button
-              tone="glass"
-              size="lg"
-              block={false}
-              aria-label="Une idée ?"
-              icon={<Lightbulb />}
-              // Une idée ne remplace jamais ce que tu as écrit toi-même.
-              disabled={text !== '' && text !== idea}
-              onClick={() => {
-                const next = inspire(zone, texts)
-                setIdea(next)
-                change(next)
-              }}
-            />
-            <Button size="lg" icon={<Check strokeWidth={3} />} disabled={!ready} onClick={submit}>
-              Valider
-            </Button>
-          </div>
+          <Button size="lg" icon={<Check strokeWidth={3} />} disabled={!ready} onClick={submit}>
+            Valider
+          </Button>
         )
       }
     >
@@ -234,7 +216,7 @@ function Write({ view, me, mode, host, now, send }: Props) {
           value={text}
           rows={2}
           maxLength={zone.max}
-          placeholder={zone.defaut ?? 'Écris ta légende'}
+          placeholder="Écris ta légende"
           label={zone.nom}
           onNext={following >= 0 ? () => go(following, true) : undefined}
           onChange={change}
@@ -245,8 +227,11 @@ function Write({ view, me, mode, host, now, send }: Props) {
 }
 
 function Wait({ view, players, me, host, now, send }: Props) {
+  const { w, h } = templateOf(view.template)
   return (
     <BoardStage
+      ratio={w / h}
+      min="min-h-44"
       above={
         <Head label={`Manche ${view.turn + 1} sur ${view.rounds}`} theme={view.theme}>
           {view.endsAt !== null && (

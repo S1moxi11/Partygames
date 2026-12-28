@@ -3,8 +3,8 @@ import type { Profile } from '@/core/players'
 import type { GameId } from '@/games/types'
 import type { Json, Op } from './patch'
 
-/** À incrémenter dès qu'un message change de forme. */
-export const PROTOCOL = 2
+/** À incrémenter dès qu'un message change de forme, ou qu'un jeu change de contenu pour tous. */
+export const PROTOCOL = 3
 
 export const MAX_MEMBERS = 16
 

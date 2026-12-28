@@ -21,7 +21,7 @@ Douze jeux de soirée en français, dans une application web à installer sur l�
 | **Loup-Garou Express** | 1 tel, multi-tel | 3 à 12 | 10 min | 6 rôles, une seule nuit |
 | **Bataille Navale** | 1 tel, multi-tel | 2 à 8 | 10 min | Une mer commune, salves, radar, tempête |
 | **Insight** | 1 tel, multi-tel | 2 à 12 | 15 min | 185 questions : Chill, Fun, Profond, Soirée |
-| **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 24 images dessinées, 94 thèmes, 265 idées de légendes |
+| **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 100 vrais mèmes en photo, 94 thèmes |
 | **Blanc-Manger Coco** | 1 tel, multi-tel | 3 à 12 | 25 min | 174 cartes bleues, 448 blanches |
 
 Les cartes déjà vues sont mises de côté d’une soirée à l’autre, jusqu’à ce que le paquet soit épuisé.
@@ -32,7 +32,7 @@ Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des au
 
 - **Bataille Navale.** Toutes les flottes se cachent sur la même grille, de 8 × 8 à 14 × 14. On tire chacun son tour ou en salve, tous ensemble. Coulé, tu passes spectateur et tu vois toute la mer. Sur un seul téléphone : duel, tournoi ou arène.
 - **Insight.** Quatre épreuves pour vérifier que vous vous connaissez : retrouver qui a écrit quoi, deviner la réponse de quelqu’un, faire son portrait, désigner « qui d’entre nous ».
-- **Make It Meme.** Tout le monde légende la même image, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et enregistrement en image.
+- **Make It Meme.** Tout le monde légende la même photo, un vrai mème connu, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et enregistrement en image.
 - **Blanc-Manger Coco.** Le Maître lit une phrase à trou, les autres la complètent avec une carte de leur main, et il couronne la plus drôle sans savoir de qui elle vient.
 
 ### Un selfie par joueur
@@ -124,7 +124,7 @@ sequenceDiagram
 
 - **L’hôte fait autorité.** Le téléphone qui ouvre le salon fait tourner la partie, valide les actions et envoie à chacun sa propre vue. Un invité qui fouille dans son navigateur n’y trouve aucun secret des autres.
 - **Aucun serveur à configurer.** Le serveur public de PeerJS présente les téléphones l’un à l’autre. Les données de jeu passent ensuite directement entre eux, ou par un relais si le réseau bloque le direct.
-- **Peu de données.** Après un premier état complet, seules les différences circulent. Les traits de dessin en cours passent par un canal éphémère. Un mème voyage sous forme de texte : chaque téléphone redessine l’image.
+- **Peu de données.** Après un premier état complet, seules les différences circulent. Les traits de dessin en cours passent par un canal éphémère. Un mème voyage sous forme de texte : la photo est déjà dans chaque téléphone.
 - **Des photos à part.** Le salon ne transporte que l’empreinte de chaque portrait. Un téléphone réclame ceux qui lui manquent, une seule fois.
 - **Même chrono pour tous.** Chaque invité mesure son décalage avec l’horloge de l’hôte.
 
@@ -164,7 +164,13 @@ Trois bases rangent leurs textes dans un champ `ambiance` :
 
 Dans `blanc-manger.json`, un trou s’écrit `___` et une carte blanche commence par son article, en minuscules. L’application fait les accords : « de » suivi de « le silence » devient « du silence ».
 
-Les images de Make It Meme sont des composants SVG, dans `src/games/meme/art/`.
+Les images de Make It Meme sont de vrais mèmes, dans `src/games/meme/photos/`. Pour en ajouter un :
+
+1. Dépose la photo dans ce dossier, sous un nom court (`mon-meme.webp`, `.jpg` ou `.png`).
+2. Ajoute sa fiche dans `src/games/meme/templates.ts` : son format, et les zones où l’on écrit.
+3. Note d’où elle vient dans `photos/SOURCES.md`.
+
+Ces photos appartiennent à leurs auteurs : `SOURCES.md` dit d’où vient chacune, et comment en retirer une.
 
 Les textes français utilisent des espaces insécables avant `:`, `;`, `?` et `!`, pour qu’un signe ne se retrouve jamais seul en début de ligne.
 

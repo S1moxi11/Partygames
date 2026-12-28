@@ -1,40 +1,32 @@
 import { captionOf, letter, STYLES } from './lettering'
 import { fonts, measure } from './Meme'
+import { PHOTOS } from './photos'
 import { SIZE, templateOf } from './templates'
 
-/** Côté de l'image enregistrée : net sur tous les écrans, léger à partager. */
+/** Grand côté de l'image enregistrée : net sur tous les écrans, léger à partager. */
 const PIXELS = 1080
 
-/**
- * Le dessin passe par une image SVG, les légendes sont réécrites par-dessus :
- * un SVG transformé en image n'a pas accès aux polices de la page.
- */
-export async function memeToFile(
-  art: SVGSVGElement,
-  template: string,
-  texts: readonly string[],
-): Promise<File> {
-  const copy = art.cloneNode(true) as SVGSVGElement
-  copy.querySelector('[data-legendes]')?.remove()
-  copy.removeAttribute('class')
-  copy.setAttribute('width', String(PIXELS))
-  copy.setAttribute('height', String(PIXELS))
-  const image = new Image()
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`
-  await Promise.all([image.decode(), fonts])
+/** La photo et ses légendes, réunies dans un fichier à garder ou à partager. */
+export async function memeToFile(template: string, texts: readonly string[]): Promise<File> {
+  const { id, w, h, zones } = templateOf(template)
+  const photo = new Image()
+  photo.src = PHOTOS[id] ?? ''
+  await Promise.all([photo.decode(), fonts])
 
+  const scale = PIXELS / SIZE
   const canvas = document.createElement('canvas')
-  canvas.width = PIXELS
-  canvas.height = PIXELS
+  canvas.width = Math.round(w * scale)
+  canvas.height = Math.round(h * scale)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Dessin impossible sur ce téléphone')
-  context.drawImage(image, 0, 0, PIXELS, PIXELS)
-  context.scale(PIXELS / SIZE, PIXELS / SIZE)
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(photo, 0, 0, canvas.width, canvas.height)
+  context.scale(scale, scale)
   context.textAlign = 'center'
   context.lineJoin = 'round'
 
-  templateOf(template).zones.forEach((zone, i) => {
-    const layout = letter(captionOf(texts, zone, i), zone, measure)
+  zones.forEach((zone, i) => {
+    const layout = letter(captionOf(texts, i), zone, measure)
     if (!layout) return
     const { font, weight, fill, outline } = STYLES[zone.look]
     const middle = zone.y + zone.h / 2
@@ -52,7 +44,7 @@ export async function memeToFile(
     context.restore()
   })
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
   if (!blob) throw new Error('Image trop grande pour ce téléphone')
-  return new File([blob], `meme-${template}.png`, { type: 'image/png' })
+  return new File([blob], `meme-${id}.jpg`, { type: 'image/jpeg' })
 }

@@ -12,7 +12,7 @@ import { shuffle } from '@/core/random'
 import { clean } from '@/core/text'
 import { addScores, carryScores } from '@/core/vote'
 import data from '@/data/meme.json'
-import { templateOf, TEMPLATES } from './templates'
+import { isTemplate, templateOf, TEMPLATES } from './templates'
 
 export type Note = 'up' | 'meh' | 'down'
 
@@ -149,6 +149,17 @@ function open(state: S, ctx: Ctx, turn: number): S {
 }
 
 const hasMeme = (state: S, id: PlayerId): boolean => (state.texts[id] ?? []).some(Boolean)
+
+/** Partie d'une version précédente : son image a disparu, ou ne s'écrit plus aux mêmes endroits. */
+export function isOutdated({ template, texts, album }: S): boolean {
+  const fits = (id: string, captions: string[]) =>
+    isTemplate(id) && templateOf(id).zones.length === captions.length
+  return !(
+    isTemplate(template) &&
+    Object.values(texts).every((captions) => fits(template, captions)) &&
+    album.every((meme) => fits(meme.template, meme.texts))
+  )
+}
 
 function judge(state: S, ctx: Ctx, at: number): S {
   if (at >= state.order.length) return close(state)

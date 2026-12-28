@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronLeft, Volume2, VolumeX } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { cx } from '@/lib/cx'
 import { play, unlockAudio } from '@/lib/sound'
@@ -195,8 +195,10 @@ export function Stage({ children, footer, center, hint = true, className }: Stag
 interface BoardStageProps {
   /** Ce qui précède le plateau. */
   above: ReactNode
-  /** Carré : un dessin, une grille, une photo. */
+  /** Un dessin, une grille, une photo. */
   board: ReactNode
+  /** Largeur du plateau divisée par sa hauteur. D'origine, un carré. */
+  ratio?: number
   /** Ce qui le suit. */
   children?: ReactNode
   footer?: ReactNode
@@ -207,28 +209,33 @@ interface BoardStageProps {
 }
 
 /**
- * Étape bâtie autour d'un plateau carré. Debout, il prend la place que lui
- * laissent ses voisins, pour que tout tienne sans défiler. Écran couché, il
+ * Étape bâtie autour d'un plateau, carré ou non. Debout, il prend la place que
+ * lui laissent ses voisins, pour que tout tienne sans défiler. Écran couché, il
  * occupe la hauteur à gauche, et le reste s'empile à droite.
  */
 export function BoardStage({
   above,
   board,
+  ratio = 1,
   children,
   footer,
   min = 'min-h-56',
-  max = 'max-h-[calc(min(100vw,32.5rem)-2.25rem)]',
+  max = 'max-h-[calc((min(100vw,32.5rem)-2.25rem)/var(--ratio))]',
 }: BoardStageProps) {
   return (
-    <div data-board className="flex min-h-0 flex-1 flex-col side:[container-type:size]">
+    <div
+      data-board
+      style={{ '--ratio': ratio } as CSSProperties}
+      className="flex min-h-0 flex-1 flex-col side:[container-type:size]"
+    >
       <div
         className={cx(
           'flex min-h-0 flex-1 flex-col',
-          // Côté du plateau couché : la hauteur libre, bandeaux déduits, sans écraser la droite.
-          'side:[--board:min(100cqh_-_0.25rem_-_max(var(--safe-bottom),1rem),56vw,100vw_-_21rem,36rem)]',
+          // Largeur du plateau couché : la hauteur libre, bandeaux déduits, sans écraser la droite.
+          'side:[--board:min((100cqh_-_0.25rem_-_max(var(--safe-bottom),1rem))_*_var(--ratio),56vw,100vw_-_21rem,36rem,36rem_*_var(--ratio))]',
           'side:pl-[calc(max(env(safe-area-inset-left),1.125rem)+var(--board))]',
           // Grand écran : à hauteur du plateau, ou un peu plus si la droite le demande.
-          'vast:my-auto vast:max-h-full vast:min-h-[calc(var(--board)+0.25rem+max(var(--safe-bottom),1rem))] vast:flex-initial',
+          'vast:my-auto vast:max-h-full vast:min-h-[calc(var(--board)/var(--ratio)+0.25rem+max(var(--safe-bottom),1rem))] vast:flex-initial',
         )}
       >
         <Scroller
@@ -248,10 +255,10 @@ export function BoardStage({
                 min,
                 max,
                 // Ancré à la zone défilante, dont il sort par la gauche.
-                'side:absolute side:top-1 side:right-full side:size-(--board) side:max-h-none side:min-h-0',
+                'side:absolute side:top-1 side:right-full side:h-[calc(var(--board)/var(--ratio))] side:max-h-none side:min-h-0 side:w-(--board)',
               )}
             >
-              <div className="w-[min(100cqw,100cqh)]">{board}</div>
+              <div className="w-[min(100cqw,100cqh*var(--ratio))]">{board}</div>
             </div>
             {children}
           </main>

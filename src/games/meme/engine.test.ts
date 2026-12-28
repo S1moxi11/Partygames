@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Bench, makePlayers } from '@/games/testing'
-import { engine, VOTE_SECONDS, type MemeAction, type MemeConfig, type Note } from './engine'
+import { engine, isOutdated, VOTE_SECONDS, type MemeAction, type MemeConfig, type Note } from './engine'
 import { templateOf } from './templates'
 
 const CONFIG: MemeConfig = { rounds: 2, seconds: 60, themed: true }
@@ -219,6 +219,22 @@ describe('Make It Meme : un seul téléphone', () => {
 })
 
 describe('Make It Meme : solidité', () => {
+  it('écarte une partie enregistrée avec des images qui ont changé', () => {
+    const b = bench()
+    expect(isOutdated(b.state)).toBe(false)
+    toVote(b)
+    expect(isOutdated(b.state)).toBe(false)
+    expect(isOutdated({ ...b.state, template: 'image-retirée' })).toBe(true)
+    // Même image, mais plus le même nombre de légendes.
+    const texts = [...b.state.texts.j1!, 'de trop']
+    expect(isOutdated({ ...b.state, texts: { ...b.state.texts, j1: texts } })).toBe(true)
+    const { template } = b.state
+    const tally = { up: 1, meh: 0, down: 0 }
+    const souvenir = { author: 'j1', template, texts, tally, points: 2 }
+    expect(isOutdated({ ...b.state, album: [{ ...souvenir, texts: b.state.texts.j1! }] })).toBe(false)
+    expect(isOutdated({ ...b.state, album: [souvenir] })).toBe(true)
+  })
+
   it.each([1, 2, 3, 4, 5, 6])('survit à une table indisciplinée (tirage %i)', (seed) => {
     const local = seed % 2 === 0
     const count = 2 + seed

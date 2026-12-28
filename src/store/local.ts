@@ -106,6 +106,10 @@ export async function resumeLocal(): Promise<boolean> {
   const saved = load<Saved>('local')
   if (!saved || Date.now() - saved.savedAt > EVENING) return false
   const module = await loadGame(saved.data.game)
+  if (module.outdated?.(saved.data.state)) {
+    remove('local')
+    return false
+  }
   round = saved.round
   run(new Match(module, services, saved.data))
   return true

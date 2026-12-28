@@ -30,8 +30,7 @@ const lists: Record<string, string[]> = {
   insight: insight.map(({ texte }) => texte),
   'blanc-manger (bleues)': blancManger.bleues.map(({ texte }) => texte),
   'blanc-manger (blanches)': blancManger.blanches.map(({ texte }) => texte),
-  'meme (thèmes)': meme.themes,
-  'meme (idées)': [...meme.situations, ...meme.etiquettes, ...meme.repliques],
+  meme: meme.themes,
   'loup-garou': [
     ...loupGarou.reves,
     ...loupGarou.relances,

@@ -1,5 +1,5 @@
 import { Download, Share } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import type { Player } from '@/core/engine'
 import { findPlayer } from '@/core/players'
 import { cx } from '@/lib/cx'
@@ -9,8 +9,15 @@ import { Button, IconButton } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
 import type { Meme as MemeData } from './engine'
 import { Meme } from './Meme'
+import { templateOf } from './templates'
 import { memeToFile } from './toImage'
 import { NOTES } from './Vote'
+
+/** Format de la photo, transmis aux classes qui bornent sa taille. */
+const ratioOf = ({ template }: MemeData): CSSProperties => {
+  const { w, h } = templateOf(template)
+  return { '--ratio': w / h } as CSSProperties
+}
 
 /** Un mème signé, avec ses votes. */
 export function MemeCard({
@@ -27,8 +34,9 @@ export function MemeCard({
   const author = findPlayer(players, meme.author)
   return (
     <figure
+      style={ratioOf(meme)}
       className={cx(
-        '@container rounded-[1.75rem] bg-white/7 p-2 flat:mx-auto flat:w-full flat:max-w-[calc(var(--pane-h)-3.5rem)]',
+        '@container rounded-[1.75rem] bg-white/7 p-2 flat:mx-auto flat:w-full flat:max-w-[max(16rem,(var(--pane-h)-3.5rem)*var(--ratio))]',
         className,
       )}
     >
@@ -82,7 +90,9 @@ export function Thumbnails({
                 className="flex w-full flex-col items-center gap-2 transition-transform active:scale-96"
                 onClick={() => onOpen(meme)}
               >
-                <Meme template={meme.template} texts={meme.texts} className="rounded-2xl!" />
+                <span className="grid aspect-square w-full place-items-center">
+                  <Meme template={meme.template} texts={meme.texts} boxed className="rounded-2xl!" />
+                </span>
                 <PlayerTag player={author} />
               </button>
             </li>
@@ -111,7 +121,6 @@ export function SaveSheet({ meme, onClose }: { meme: MemeData | null; onClose():
 }
 
 function Export({ meme }: { meme: MemeData }) {
-  const art = useRef<SVGSVGElement>(null)
   const [image, setImage] = useState<{ file: File; url: string } | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -119,8 +128,7 @@ function Export({ meme }: { meme: MemeData }) {
   useEffect(() => {
     let url = ''
     let stale = false
-    if (!art.current) return
-    memeToFile(art.current, meme.template, meme.texts).then(
+    memeToFile(meme.template, meme.texts).then(
       (file) => {
         if (stale) return
         url = URL.createObjectURL(file)
@@ -135,9 +143,12 @@ function Export({ meme }: { meme: MemeData }) {
   }, [meme])
 
   return (
-    <div className="flex flex-col gap-4 flat:flex-row flat:items-center flat:gap-5">
-      <div className="relative mx-auto w-full max-w-[calc(var(--app-h)*0.9-16rem)] flat:w-[calc(var(--app-h)*0.9-6.5rem)] flat:max-w-none flat:shrink-0">
-        <Meme ref={art} template={meme.template} texts={meme.texts} />
+    <div
+      style={ratioOf(meme)}
+      className="flex flex-col gap-4 flat:flex-row flat:items-center flat:gap-5"
+    >
+      <div className="relative mx-auto w-full max-w-[calc((var(--app-h)*0.9-16rem)*var(--ratio))] flat:w-[calc((var(--app-h)*0.9-6.5rem)*var(--ratio))] flat:max-w-[60%] flat:shrink-0">
+        <Meme template={meme.template} texts={meme.texts} />
         {/* Une vraie image par-dessus : un appui long suffit aussi pour l'enregistrer. */}
         {image && (
           <img

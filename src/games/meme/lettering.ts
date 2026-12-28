@@ -18,8 +18,8 @@ interface Style {
 
 export const STYLES: Record<Zone['look'], Style> = {
   choc: { font: 'Anton', weight: 400, caps: true, fill: '#fff', outline: 0.17, line: 1.2, cap: 0.86 },
-  encre: { font: 'Bricolage', weight: 800, caps: false, fill: '#1c1430', outline: 0, line: 1.14, cap: 0.66 },
-  craie: { font: 'Bricolage', weight: 800, caps: false, fill: '#fff', outline: 0, line: 1.14, cap: 0.66 },
+  encre: { font: 'Arial, Helvetica', weight: 700, caps: false, fill: '#000', outline: 0, line: 1.15, cap: 0.7 },
+  craie: { font: 'Arial, Helvetica', weight: 700, caps: false, fill: '#fff', outline: 0, line: 1.15, cap: 0.7 },
 }
 
 /** En dessous, plus personne ne lit. */
@@ -123,6 +123,6 @@ export function letter(text: string, zone: Zone, measure: Measure): Lettering | 
   }
 }
 
-/** Texte réellement affiché dans une zone. */
-export const captionOf = (texts: readonly string[], zone: Zone, index: number): string =>
-  texts[index]?.trim() || zone.defaut || ''
+/** Texte affiché dans une zone : celui du joueur, ou rien. */
+export const captionOf = (texts: readonly string[], index: number): string =>
+  texts[index]?.trim() ?? ''

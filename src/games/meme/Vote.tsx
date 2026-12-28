@@ -11,6 +11,7 @@ import { useCue } from '@/ui/useCue'
 import { Head, Theme } from './Create'
 import type { MemeAction, MemeView, Note } from './engine'
 import { Meme } from './Meme'
+import { templateOf } from './templates'
 
 type Props = ScreenProps<MemeView, MemeAction>
 
@@ -19,6 +20,12 @@ export const NOTES: { id: Note; nom: string; color: string; Icon: typeof Meh }[]
   { id: 'meh', nom: 'Bof', color: 'var(--color-warn)', Icon: Meh },
   { id: 'up', nom: 'Génial', color: 'var(--color-good)', Icon: ThumbsUp },
 ]
+
+/** Format de la photo, pour lui donner la bonne place. */
+const ratioOf = (view: MemeView): number => {
+  const { w, h } = templateOf(view.template)
+  return w / h
+}
 
 /** Un mème après l'autre, sans nom d'auteur. */
 export function Vote(props: Props) {
@@ -43,6 +50,8 @@ export function Vote(props: Props) {
         </Head>
       }
       board={<Picture view={view} />}
+      ratio={ratioOf(view)}
+      min="min-h-44"
     >
       {view.theme && (
         <p className="mt-3 text-center leading-snug text-balance text-ink-2">
@@ -115,6 +124,8 @@ function Count({ view, send }: Props) {
     <BoardStage
       above={<Head label={`Mème ${meme.index + 1} sur ${meme.total}`} theme={view.theme} />}
       board={<Picture view={view} />}
+      ratio={ratioOf(view)}
+      min="min-h-44"
       footer={
         <Button
           size="lg"

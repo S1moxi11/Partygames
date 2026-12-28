@@ -66,6 +66,8 @@ export interface GameModule<S extends { scores: Scores }, A, V extends BaseView,
   defaults(players: Player[], mode: PlayMode): C
   /** Réaligne les réglages quand la liste des joueurs change. */
   adapt?(config: C, players: Player[], mode: PlayMode): C
+  /** Partie enregistrée par une ancienne version, que celle-ci ne sait plus afficher. */
+  outdated?(state: S): boolean
   /** Raison qui empêche de lancer la partie, ou `null`. */
   problem?(config: C, players: Player[], mode: PlayMode): string | null
   Settings: ComponentType<SettingsProps<C>>
