@@ -4,6 +4,7 @@ import type { LiveChannel } from '@/games/types'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 import { Avatar } from './Avatar'
+import { Cover } from './Cover'
 
 const EMOJIS = ['😂', '😱', '😍', '🤔', '👏', '🔥'] as const
 
@@ -46,7 +47,7 @@ export function Reactions({ live, players, me }: Props) {
 
   return (
     <>
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+      <Cover aria-hidden className="inset-0 z-30 overflow-hidden">
         {bubbles.map((bubble) => (
           <span
             key={bubble.id}
@@ -62,7 +63,7 @@ export function Reactions({ live, players, me }: Props) {
             )}
           </span>
         ))}
-      </div>
+      </Cover>
       <div role="group" aria-label="Réagir" className="grid grid-cols-6 flat:grid-cols-3">
         {EMOJIS.map((emoji, index) => (
           <button

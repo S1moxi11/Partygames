@@ -15,15 +15,10 @@ export function isStandalone(): boolean {
   return standalone === true || matchMedia('(display-mode: standalone)').matches
 }
 
-export function isIphone(): boolean {
-  return /iPhone|iPod/.test(navigator.userAgent)
-}
-
 /** iPhone et iPad, y compris les iPad qui se présentent comme des Mac. */
 export function isIos(): boolean {
   return (
-    isIphone() ||
-    navigator.userAgent.includes('iPad') ||
+    /iPhone|iPod|iPad/.test(navigator.userAgent) ||
     (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
   )
 }

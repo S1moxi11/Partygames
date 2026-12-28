@@ -40,7 +40,7 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         event.preventDefault()
         onClose()
       }}
-      className="fixed top-(--app-y) left-0 m-0 h-(--app-h) max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent"
+      className="absolute top-(--app-y) left-0 m-0 h-(--app-h) max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:hidden"
     >
       <motion.div
         aria-hidden

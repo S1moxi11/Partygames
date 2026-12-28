@@ -1,6 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { fullHeight, type Measures } from './fullHeight'
-import { isIphone, isStandalone } from './install'
 
 /** En dessous, ce n'est qu'une barre d'outils du navigateur qui apparaît. */
 const KEYBOARD_MIN = 150
@@ -10,29 +8,10 @@ const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=fil
 let typing = false
 const listeners = new Set<() => void>()
 
-/** Élément invisible qui mesure ce que le CSS connaît de l'écran, et prévient quand ça change. */
-function createProbe(onChange: () => void): () => Measures {
-  const probe = document.createElement('div')
-  probe.style.cssText =
-    'position:fixed;top:0;left:0;width:0;height:100dvh;visibility:hidden;pointer-events:none;' +
-    'box-sizing:content-box;padding-top:env(safe-area-inset-top)'
-  document.documentElement.append(probe)
-  new ResizeObserver(onChange).observe(probe, { box: 'border-box' })
-  return () => {
-    const { height, paddingTop } = getComputedStyle(probe)
-    return {
-      width: innerWidth,
-      height: parseFloat(height),
-      screen,
-      top: parseFloat(paddingTop),
-    }
-  }
-}
-
 /**
- * Le CSS donne les hauteurs (`--screen-h` et `--app-h`, dans index.css). On ne les
- * corrige que sur iPhone : quand le clavier recouvre la page sans la redimensionner,
- * et par sûreté dans l'application installée, où l'écran a une hauteur connue.
+ * Le CSS donne les hauteurs (index.css). On ne les corrige que pour le clavier,
+ * qui sur iPhone recouvre la page sans la redimensionner : le jeu se range alors
+ * dans ce qui reste visible.
  */
 export function trackViewport(): void {
   const { visualViewport: view } = window
@@ -56,12 +35,12 @@ export function trackViewport(): void {
     // Le clavier se devine : un champ est actif et la fenêtre a perdu beaucoup de hauteur.
     const editing = document.activeElement?.matches(TEXT_FIELD) ?? false
     const open = editing && tallest - view.height > KEYBOARD_MIN
-    const full = measure && fullHeight(measure())
-    set('--screen-h', full ? `${full}px` : null)
     set('--app-h', open ? `${Math.round(view.height)}px` : null)
-    set('--app-y', open ? `${Math.round(view.offsetTop)}px` : null)
-    // Le clavier recouvre la barre d'accueil : inutile de lui garder sa place.
+    // iOS fait glisser la page sous le clavier, la fenêtre visible, ou les deux.
+    set('--app-y', open ? `${Math.round(view.offsetTop + window.scrollY)}px` : null)
+    // Le clavier recouvre les barres du bas : inutile de leur garder une place.
     set('--safe-bottom', open ? '0px' : null)
+    set('--bar-h', open ? '0px' : null)
 
     // La page ne défile jamais, mais iOS la laisse parfois décalée, après le clavier surtout.
     if (!open && window.scrollY !== 0) window.scrollTo(0, 0)
@@ -76,7 +55,6 @@ export function trackViewport(): void {
     if (open && left !== before) requestAnimationFrame(reveal)
   }
 
-  const measure = isIphone() && isStandalone() ? createProbe(() => apply()) : null
   apply()
   view.addEventListener('resize', apply)
   view.addEventListener('scroll', apply)
@@ -84,6 +62,25 @@ export function trackViewport(): void {
   // Passer d'un champ à l'autre ne redimensionne pas toujours la fenêtre.
   document.addEventListener('focusin', apply)
   document.addEventListener('focusout', () => setTimeout(apply, 60))
+}
+
+/** Hauteurs annoncées par le navigateur, à lire dans les réglages quand l'affichage cloche. */
+export function measureScreen(): string {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:0'
+  document.body.append(probe)
+  const read = (height: string) => {
+    probe.style.height = height
+    return Math.round(probe.getBoundingClientRect().height)
+  }
+  const text = [
+    `écran ${screen.width} × ${screen.height}`,
+    `fenêtre ${innerHeight}`,
+    `dvh ${read('100dvh')}, lvh ${read('100lvh')}`,
+    `marges ${read('env(safe-area-inset-top)')} et ${read('env(safe-area-inset-bottom)')}`,
+  ].join(' · ')
+  probe.remove()
+  return text
 }
 
 /** Ramène à l'écran le champ actif, ou l'ensemble `data-reveal` dont il fait partie. */

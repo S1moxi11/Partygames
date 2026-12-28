@@ -6,6 +6,7 @@ import { cx } from '@/lib/cx'
 import { canVibrate } from '@/lib/haptics'
 import { install, isIos, useInstall } from '@/lib/install'
 import { load, save } from '@/lib/storage'
+import { measureScreen } from '@/lib/viewport'
 import { savedLocal, stopLocal, useLocal } from '@/store/local'
 import { useRoster } from '@/store/players'
 import { forgetRoom, leaveRoom, resumableRoom, useRoom } from '@/store/room'
@@ -224,6 +225,19 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose(): void }) {
       <p className="mt-4 px-1 text-[0.9375rem] text-ink-3">
         Aucun compte, aucun serveur de jeu : les joueurs et les réglages restent sur ce téléphone.
       </p>
+      <Version />
     </Sheet>
+  )
+}
+
+/** De quoi comprendre, sur une simple capture, pourquoi un écran s'affiche mal. */
+function Version() {
+  const [screen] = useState(measureScreen)
+  return (
+    <p className="mt-3 px-1 text-xs text-ink-3">
+      Version {__VERSION__}
+      <br />
+      {screen}
+    </p>
   )
 }

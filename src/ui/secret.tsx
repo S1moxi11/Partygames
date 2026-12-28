@@ -7,6 +7,7 @@ import { play } from '@/lib/sound'
 import type { GameId } from '@/games/types'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
+import { Cover } from './Cover'
 import { Stage } from './layout'
 import { GameIcon } from './neon'
 
@@ -137,11 +138,11 @@ export function Peek({ label, children }: { label: string; children: ReactNode }
         <span className="text-sm font-medium text-ink-3">(reste appuyé)</span>
       </button>
       {open && (
-        <div className="pointer-events-none fixed inset-x-0 top-[18%] z-50 flex justify-center px-6">
+        <Cover className="inset-x-0 top-[18%] z-50 flex justify-center px-6">
           <div className="animate-pop rounded-3xl border border-accent/60 bg-night-2 px-7 py-5 text-center shadow-[0_20px_60px_rgb(0_0_0/0.7)]">
             {children}
           </div>
-        </div>
+        </Cover>
       )}
     </>
   )

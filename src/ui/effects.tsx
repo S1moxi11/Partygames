@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { COLORS } from '@/core/players'
+import { Cover } from './Cover'
 
 interface Particle {
   x: number
@@ -121,22 +122,24 @@ function Particles({ kind }: { kind: 'confetti' | 'explosion' }) {
     return () => cancelAnimationFrame(frame)
   }, [kind])
 
-  return (
-    <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-40 size-full" />
-  )
+  return <canvas ref={ref} className="absolute inset-0 size-full" />
 }
 
 export function Confetti() {
-  return <Particles kind="confetti" />
+  return (
+    <Cover aria-hidden className="inset-0 z-40">
+      <Particles kind="confetti" />
+    </Cover>
+  )
 }
 
 /** Éclair blanc, onde de choc et étincelles. */
 export function Explosion() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+    <Cover aria-hidden className="inset-0 z-40 overflow-hidden">
       <div className="blast-wave absolute top-[42%] left-1/2 size-[180vmax] rounded-full" />
       <div className="blast-flash absolute inset-0 bg-white" />
       <Particles kind="explosion" />
-    </div>
+    </Cover>
   )
 }

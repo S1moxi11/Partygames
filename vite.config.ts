@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
@@ -17,11 +18,21 @@ function normalizeBase(value: string | undefined): string {
   return trimmed ? `/${trimmed}/` : '/'
 }
 
+/** Commit et date, affichés dans les réglages : on sait quelle version tourne sur un téléphone. */
+function version(): string {
+  try {
+    return execSync('git log -1 --format="%h du %cd" --date=format:"%d/%m/%Y"').toString().trim()
+  } catch {
+    return 'locale'
+  }
+}
+
 export default defineConfig(({ command, isPreview }) => {
   const base = command === 'build' || isPreview ? normalizeBase(process.env.BASE_PATH) : '/'
 
   return {
     base,
+    define: { __VERSION__: JSON.stringify(version()) },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

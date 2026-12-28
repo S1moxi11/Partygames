@@ -147,7 +147,7 @@ function Export({ meme }: { meme: MemeData }) {
       style={ratioOf(meme)}
       className="flex flex-col gap-4 flat:flex-row flat:items-center flat:gap-5"
     >
-      <div className="relative mx-auto w-full max-w-[calc((var(--app-h)*0.9-16rem)*var(--ratio))] flat:w-[calc((var(--app-h)*0.9-6.5rem)*var(--ratio))] flat:max-w-[60%] flat:shrink-0">
+      <div className="relative mx-auto w-full max-w-[calc((var(--app-h)*0.9-var(--bar-h)-16rem)*var(--ratio))] flat:w-[calc((var(--app-h)*0.9-var(--bar-h)-6.5rem)*var(--ratio))] flat:max-w-[60%] flat:shrink-0">
         <Meme template={meme.template} texts={meme.texts} />
         {/* Une vraie image par-dessus : un appui long suffit aussi pour l'enregistrer. */}
         {image && (

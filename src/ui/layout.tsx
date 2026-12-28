@@ -232,10 +232,10 @@ export function BoardStage({
         className={cx(
           'flex min-h-0 flex-1 flex-col',
           // Largeur du plateau couché : la hauteur libre, bandeaux déduits, sans écraser la droite.
-          'side:[--board:min((100cqh_-_0.25rem_-_max(var(--safe-bottom),1rem))_*_var(--ratio),56vw,100vw_-_21rem,36rem,36rem_*_var(--ratio))]',
+          'side:[--board:min((100cqh_-_0.25rem_-_var(--foot))_*_var(--ratio),56vw,100vw_-_21rem,36rem,36rem_*_var(--ratio))]',
           'side:pl-[calc(max(env(safe-area-inset-left),1.125rem)+var(--board))]',
           // Grand écran : à hauteur du plateau, ou un peu plus si la droite le demande.
-          'vast:my-auto vast:max-h-full vast:min-h-[calc(var(--board)/var(--ratio)+0.25rem+max(var(--safe-bottom),1rem))] vast:flex-initial',
+          'vast:my-auto vast:max-h-full vast:min-h-[calc(var(--board)/var(--ratio)+0.25rem+var(--foot))] vast:flex-initial',
         )}
       >
         <Scroller

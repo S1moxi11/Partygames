@@ -7,6 +7,7 @@ import { buzz } from '@/lib/haptics'
 import { play, playTick } from '@/lib/sound'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
+import { Cover } from '@/ui/Cover'
 import { Confetti, Explosion } from '@/ui/effects'
 import { Card, SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard } from '@/ui/people'
@@ -138,9 +139,9 @@ function Ticking({ view, me, mode, host, players, send }: Props) {
   return (
     <>
       {/* Tout l'écran rougit à mesure que la mèche se consume. */}
-      <div
+      <Cover
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-1 transition-colors duration-700"
+        className="inset-0 -z-1 transition-colors duration-700"
         style={{ background: `rgb(255 59 31 / ${view.level * 0.07})` }}
       />
       <Stage

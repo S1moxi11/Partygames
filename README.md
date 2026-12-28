@@ -13,15 +13,15 @@ Douze jeux de soirée en français, dans une application web à installer sur l�
 | --- | --- | --- | --- | --- |
 | **Undercover** | 1 tel, multi-tel | 3 à 16 | 15 min | 312 paires de mots, 10 thèmes |
 | **La Bombe** | 1 tel, multi-tel | 2 à 16 | 10 min | 136 catégories, 75 syllabes, 88 gages |
-| **Le Faux Artiste** | 1 tel, multi-tel | 3 à 16 | 10 min | 186 sujets à dessiner, dont 18 « Hot 18+ » |
+| **Le Faux Artiste** | 1 tel, multi-tel | 3 à 16 | 10 min | 236 sujets à dessiner, dont 68 « Hot 18+ » |
 | **Time’s Up Express** | 1 tel, 2 à 4 équipes | 4 à 16 | 25 min | 375 cartes |
 | **Qui pourrait…** | 1 tel, multi-tel | 3 à 16 | 15 min | 217 questions, de Soft à Trash |
-| **Téléphone Dessiné** | 1 tel, multi-tel | 3 à 12 | 15 min | 132 phrases absurdes, 108 « Hot 18+ » |
+| **Téléphone Dessiné** | 1 tel, multi-tel | 3 à 12 | 15 min | 132 phrases absurdes, 308 « Hot 18+ » |
 | **Le Petit Bac** | 1 tel, multi-tel | 2 à 12 | 15 min | 94 catégories |
 | **Loup-Garou Express** | 1 tel, multi-tel | 3 à 12 | 10 min | 6 rôles, une seule nuit |
 | **Bataille Navale** | 1 tel, multi-tel | 2 à 8 | 10 min | Une mer commune, salves, radar, tempête |
 | **Insight** | 1 tel, multi-tel | 2 à 12 | 15 min | 185 questions : Chill, Fun, Profond, Soirée |
-| **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 100 vrais mèmes en photo, 94 thèmes |
+| **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 300 vrais mèmes en photo, 94 thèmes |
 | **Blanc-Manger Coco** | 1 tel, multi-tel | 3 à 12 | 25 min | 174 cartes bleues, 448 blanches |
 
 Les cartes déjà vues sont mises de côté d’une soirée à l’autre, jusqu’à ce que le paquet soit épuisé.
@@ -45,9 +45,11 @@ Le portrait est réduit à 192 pixels de côté, 6 à 8 Ko. Il reste dans le t
 
 Tout se mesure dans une unité qui suit la taille de l’écran : les proportions restent les mêmes, du téléphone de 320 pixels de large à la tablette posée au milieu de la table. Un dessin, une grille ou un mème prend la place que lui laissent les boutons, jamais l’inverse. Écran couché, il passe à gauche et le reste s’empile à droite.
 
+Sur iPhone, la page descend derrière la barre de Safari ou jusqu’au bord de l’écran, et les boutons restent au-dessus. Pour que ça tienne, rien n’est en `position: fixed` : Safari découpe ces éléments avant le bas de l’écran. En cas de doute, l’accueil affiche dans **Réglages** la version installée et les hauteurs annoncées par le téléphone.
+
 ### Ambiance « Hot 18+ »
 
-Téléphone Dessiné, Le Faux Artiste et Blanc-Manger Coco ont un paquet coquin, à activer dans les réglages de la partie. Il est éteint au départ. Dans Blanc-Manger Coco, les cartes qui parlent de famille, d’enfance ou d’animaux quittent le jeu dès qu’il est allumé.
+Téléphone Dessiné, Le Faux Artiste et Blanc-Manger Coco ont un paquet pour adultes, coquin ou d’humour noir, à activer dans les réglages de la partie. Il est éteint au départ. Dans Blanc-Manger Coco, les cartes qui parlent de famille, d’enfance ou d’animaux quittent le jeu dès qu’il est allumé.
 
 ## Lancer en local
 
