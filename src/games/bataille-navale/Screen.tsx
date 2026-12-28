@@ -147,7 +147,11 @@ function End({ view, players, host, again, exit }: Props) {
           })}
         </ol>
         <SectionTitle>La mer, vue d’en haut</SectionTitle>
-        <Chart view={view} players={players} className="max-w-80" />
+        <Chart
+          view={view}
+          players={players}
+          className="max-w-80 flat:max-w-[min(20rem,var(--pane-h))]"
+        />
         {view.round > 1 && (
           <>
             <SectionTitle>Scores de la soirée</SectionTitle>

@@ -203,7 +203,7 @@ function Turn({ view, now, send }: Props) {
             type="button"
             disabled={paused}
             className={cx(
-              'btn-fill flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-4xl text-2xl font-extrabold',
+              'btn-fill flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-4xl text-2xl font-extrabold flat:min-h-20',
               'transition-transform active:scale-95',
               tone,
             )}

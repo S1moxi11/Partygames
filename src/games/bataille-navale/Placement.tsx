@@ -175,7 +175,11 @@ export function Placement(props: Props) {
           {mine ? 'Flotte en place' : 'Les flottes se placent'}
         </Title>
         {mine && (
-          <Sea size={size} label="Ta flotte" className="mb-6 max-w-72">
+          <Sea
+            size={size}
+            label="Ta flotte"
+            className="mb-6 max-w-72 flat:max-w-[min(18rem,var(--pane-h))]"
+          >
             {mine.ships.map((ship, index) => (
               <Hull key={index} ship={ship} size={size} color={color} />
             ))}
