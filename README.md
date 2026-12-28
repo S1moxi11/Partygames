@@ -32,7 +32,7 @@ Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des au
 
 - **Bataille Navale.** Toutes les flottes se cachent sur la même grille, de 8 × 8 à 14 × 14. On tire chacun son tour ou en salve, tous ensemble. Coulé, tu passes spectateur et tu vois toute la mer. Sur un seul téléphone : duel, tournoi ou arène.
 - **Insight.** Quatre épreuves pour vérifier que vous vous connaissez : retrouver qui a écrit quoi, deviner la réponse de quelqu’un, faire son portrait, désigner « qui d’entre nous ».
-- **Make It Meme.** Tout le monde légende la même photo, un vrai mème connu, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et enregistrement en image.
+- **Make It Meme.** Tout le monde légende la même photo, un vrai mème connu, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et souvenir en image.
 - **Blanc-Manger Coco.** Le Maître lit une phrase à trou, les autres la complètent avec une carte de leur main, et il couronne la plus drôle sans savoir de qui elle vient.
 
 ### Un selfie par joueur
@@ -40,6 +40,19 @@ Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des au
 À la création du profil, l’application ouvre la caméra avant pour tirer le portrait de chacun. Sans caméra, ou si quelqu’un préfère s’en passer, une photo importée ou un avatar font l’affaire.
 
 Le portrait est réduit à 192 pixels de côté, 6 à 8 Ko. Il reste dans le téléphone et ne part que vers ceux du salon, une seule fois chacun. Les autres téléphones l’oublient en fermant l’application.
+
+### Les souvenirs de fin de partie
+
+Quatre jeux se terminent par une image à garder ou à envoyer aux copains, en 1080 × 1080 ou 1080 × 1350 :
+
+- **Téléphone Dessiné** : une chaîne entière, de la phrase de départ à la dernière description, ou les plus beaux dessins de la partie.
+- **Bataille Navale** : la mer finale avec les flottes, les épaves et les impacts, puis le classement. En tournoi, c’est la mer de la finale.
+- **Insight** : les révélations marquantes, qui a deviné qui, et les scores.
+- **Make It Meme** : le mème encadré et signé, avec le podium de la soirée, ou le mème seul.
+
+Le bouton ouvre la feuille de partage du téléphone. Là où elle n’existe pas, l’image se télécharge. Un appui long sur l’aperçu marche aussi, pratique dans les navigateurs intégrés aux messageries.
+
+L’image se fabrique sur le téléphone qui la demande, à partir de ce que son écran a déjà le droit de montrer. Rien ne circule dans le salon, et la carte ne contient ni code, ni lien, ni date.
 
 ### Tous les écrans
 
@@ -96,14 +109,15 @@ Ouvre l’application une première fois avec Internet. Le mode 1 téléphone ma
 ```text
 src/
 ├── core/      Contrat des moteurs, déroulé d'une partie, tirages, votes, texte
-├── games/     Un dossier par jeu : engine.ts (règles pures), Settings.tsx, Screen.tsx
+├── games/     Un dossier par jeu : engine.ts (règles pures), Settings.tsx, Screen.tsx,
+│              et parfois souvenir.ts (récap pur) avec card.ts (son dessin)
 ├── data/      Bases de données JSON
 ├── net/       Salon, hôte, invité, protocole : la couche PeerJS
 ├── store/     État de l'application et sauvegarde dans localStorage
 ├── canvas/    Dessin au doigt, traits partagés en direct, relecture animée
 ├── ui/        Boutons, cartes secrètes, votes, minuteurs, confettis
 ├── pages/     Accueil, joueurs, réglages, salon, partie
-└── lib/       Sons synthétisés, vibrations, portraits, partage, installation
+└── lib/       Sons synthétisés, vibrations, portraits, cartes souvenirs, partage, installation
 ```
 
 Un moteur de jeu est une suite de fonctions pures : `create`, `reduce`, `tick`, `view`. Il ignore tout de React et du réseau, et le même code tourne sur un seul téléphone ou chez l’hôte d’un salon. L’écran ne reçoit que la `view` de son joueur, où les secrets des autres ont déjà été retirés.
@@ -175,6 +189,12 @@ Les images de Make It Meme sont de vrais mèmes, dans `src/games/meme/photos/`. 
 Ces photos appartiennent à leurs auteurs : `SOURCES.md` dit d’où vient chacune, et comment en retirer une.
 
 Les textes français utilisent des espaces insécables avant `:`, `;`, `?` et `!`, pour qu’un signe ne se retrouve jamais seul en début de ligne.
+
+### Ajouter un souvenir à un autre jeu
+
+1. Écris dans `souvenir.ts` une fonction pure qui transforme la `view` finale en récap, et qui renvoie `null` avant la fin. C’est elle que les tests vérifient.
+2. Empile dans `card.ts` les blocs de `src/lib/cardBlocks.ts` (titre, vainqueurs, classement, phrase) ou les tiens. `src/lib/exportCard.ts` s’occupe du fond, des portraits, de la mise à l’échelle et du fichier.
+3. Dans l’écran de fin, ouvre `SaveSheet` avec `cardVersion(maCarte)`.
 
 ## Technologies
 

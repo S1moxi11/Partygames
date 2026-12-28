@@ -72,6 +72,7 @@ export function LocalMatch() {
             view={view}
             me={holder}
             mode="local"
+            match={`local/${n}`}
             host
             players={players}
             send={sendLocal}

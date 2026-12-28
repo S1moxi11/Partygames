@@ -13,15 +13,7 @@ import { findPlayer } from '@/core/players'
 import { cx } from '@/lib/cx'
 import { cellName, columnOf, radarZone, rowOf, type Ship } from './geometry'
 import type { ShotView } from './engine'
-
-/** Une case mesure dix unités du dessin. */
-const CELL = 10
-
-const frame = (size: number) => {
-  const font = size * 0.32
-  const margin = font * 1.5
-  return { font, margin, side: size * CELL + margin + 0.6 }
-}
+import { CELL, crossPath, frame, hullPath, portholes, SEA_STOPS, victimRadius } from './shapes'
 
 /** Position d'une case en pourcentage, pour poser du HTML par-dessus la mer. */
 export function cellStyle(cell: number, size: number): CSSProperties {
@@ -104,9 +96,9 @@ export function Sea({ size, label, children, overlay, onPoint, onKey, className 
       >
         <defs>
           <radialGradient id={`${id}-fond`} cx="50%" cy="38%" r="80%">
-            <stop offset="0" stopColor="#0d3558" />
-            <stop offset="0.6" stopColor="#08203a" />
-            <stop offset="1" stopColor="#050f20" />
+            {SEA_STOPS.map(([offset, color]) => (
+              <stop key={offset} offset={offset} stopColor={color} />
+            ))}
           </radialGradient>
         </defs>
         <rect
@@ -183,7 +175,7 @@ export function Hull({ ship, size, color, wreck, picked }: HullProps) {
         />
       )}
       <path
-        d={`M1 5C2.6 2.5 5 1.6 8.4 1.6H${end - 3.4}Q${end - 1} 1.6 ${end - 1} 4V6Q${end - 1} 8.4 ${end - 3.4} 8.4H8.4C5 8.4 2.6 7.5 1 5Z`}
+        d={hullPath(len)}
         fill={wreck ? '#0a1626' : color}
         fillOpacity={wreck ? 0.85 : 0.42}
         stroke={color}
@@ -192,8 +184,8 @@ export function Hull({ ship, size, color, wreck, picked }: HullProps) {
         strokeLinejoin="round"
       />
       <g fill={wreck ? 'none' : '#fff'} fillOpacity="0.85" stroke={color} strokeWidth="0.45">
-        {Array.from({ length: len }, (_, i) => (
-          <circle key={i} cx={i * CELL + CELL / 2} cy="5" r={i === Math.floor(len / 2) ? 1.7 : 1.05} />
+        {portholes(len).map(({ x: cx, r }) => (
+          <circle key={cx} cx={cx} cy="5" r={r} />
         ))}
       </g>
     </g>
@@ -232,14 +224,14 @@ export function Marks({ marks, last, size, players, pace = 0 }: MarksProps) {
                       key={id}
                       cx={x}
                       cy={y}
-                      r={4 - i * (3 / victims.length)}
+                      r={victimRadius(i, victims.length)}
                       fill={findPlayer(players, id).color}
                       stroke="#160a10"
                       strokeWidth="0.5"
                     />
                   ))}
                   <path
-                    d={`m${x - 1.9} ${y - 1.9} 3.8 3.8m0-3.8-3.8 3.8`}
+                    d={crossPath(x, y)}
                     stroke="#160a10"
                     strokeWidth="1.1"
                     strokeLinecap="round"

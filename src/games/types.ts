@@ -41,6 +41,8 @@ export interface ScreenProps<V, A> {
   /** Joueur qui regarde l'écran. `null` : la tablée (1 téléphone) ou un spectateur. */
   me: PlayerId | null
   mode: PlayMode
+  /** Partie en cours, pour ce que ce téléphone note de son côté. Change à chaque manche. */
+  match: string
   /** Peut animer la partie : hôte du salon, ou téléphone unique. */
   host: boolean
   players: Player[]

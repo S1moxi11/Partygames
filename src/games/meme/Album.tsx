@@ -1,22 +1,36 @@
-import { Download, Share } from 'lucide-react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { Download } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
 import type { Player } from '@/core/engine'
 import { findPlayer } from '@/core/players'
 import { cx } from '@/lib/cx'
-import { saveImage } from '@/lib/share'
 import { Avatar, PlayerTag } from '@/ui/Avatar'
 import { Button, IconButton } from '@/ui/Button'
-import { Sheet } from '@/ui/Sheet'
-import type { Meme as MemeData } from './engine'
+import type { Souvenir } from '@/ui/SaveSheet'
+import type { Meme as MemeData, MemeView } from './engine'
 import { Meme } from './Meme'
+import { recapOf } from './souvenir'
 import { templateOf } from './templates'
-import { memeToFile } from './toImage'
+import { cardRatio, memeCard, memeToFile } from './toImage'
 import { NOTES } from './Vote'
 
 /** Format de la photo, transmis aux classes qui bornent sa taille. */
 const ratioOf = ({ template }: MemeData): CSSProperties => {
   const { w, h } = templateOf(template)
   return { '--ratio': w / h } as CSSProperties
+}
+
+/** Un mème à garder : encadré et signé, ou tel quel pour le renvoyer aux copains. */
+export function souvenirOf(view: MemeView, meme: MemeData, players: Player[]): Souvenir {
+  const { w, h } = templateOf(meme.template)
+  const alone = {
+    label: 'Mème seul',
+    ratio: w / h,
+    make: () => memeToFile(meme.template, meme.texts),
+  }
+  const recap = recapOf(view, meme, players)
+  if (!recap) return { title: 'Garder ce mème', versions: [alone] }
+  const card = { label: 'Carte', ratio: cardRatio(recap), make: () => memeCard(recap, players) }
+  return { title: 'Garder ce mème', versions: [card, alone] }
 }
 
 /** Un mème signé, avec ses votes. */
@@ -105,74 +119,5 @@ export function Thumbnails({
         </Button>
       )}
     </>
-  )
-}
-
-/** Aperçu en grand et enregistrement. */
-export function SaveSheet({ meme, onClose }: { meme: MemeData | null; onClose(): void }) {
-  // Le mème reste affiché pendant que le panneau redescend.
-  const [last, setLast] = useState(meme)
-  if (meme && meme !== last) setLast(meme)
-  return (
-    <Sheet open={meme !== null} onClose={onClose} title="Garder ce mème">
-      {last && <Export meme={last} />}
-    </Sheet>
-  )
-}
-
-function Export({ meme }: { meme: MemeData }) {
-  const [image, setImage] = useState<{ file: File; url: string } | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  // L'image est prête avant l'appui : iOS n'ouvre le partage que dans la foulée du geste.
-  useEffect(() => {
-    let url = ''
-    let stale = false
-    memeToFile(meme.template, meme.texts).then(
-      (file) => {
-        if (stale) return
-        url = URL.createObjectURL(file)
-        setImage({ file, url })
-      },
-      () => !stale && setFailed(true),
-    )
-    return () => {
-      stale = true
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [meme])
-
-  return (
-    <div
-      style={ratioOf(meme)}
-      className="flex flex-col gap-4 flat:flex-row flat:items-center flat:gap-5"
-    >
-      <div className="relative mx-auto w-full max-w-[calc((var(--app-h)*0.9-var(--bar-h)-16rem)*var(--ratio))] flat:w-[calc((var(--app-h)*0.9-var(--bar-h)-6.5rem)*var(--ratio))] flat:max-w-[60%] flat:shrink-0">
-        <Meme template={meme.template} texts={meme.texts} />
-        {/* Une vraie image par-dessus : un appui long suffit aussi pour l'enregistrer. */}
-        {image && (
-          <img
-            src={image.url}
-            alt=""
-            className="absolute inset-0 size-full rounded-3xl select-auto [-webkit-touch-callout:default]"
-          />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <Button
-          size="lg"
-          icon={<Share />}
-          disabled={!image}
-          onClick={() => image && void saveImage(image.file)}
-        >
-          {failed ? 'Image indisponible' : 'Enregistrer l’image'}
-        </Button>
-        {failed && (
-          <p className="mt-2 text-center text-ink-2">
-            Une capture d’écran fera très bien l’affaire.
-          </p>
-        )}
-      </div>
-    </div>
   )
 }

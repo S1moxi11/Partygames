@@ -61,6 +61,7 @@ export function OnlineMatch({ snapshot, match, host, onLeave }: Props) {
             view={match.view}
             me={playing ? snapshot.you : null}
             mode="online"
+            match={`${snapshot.code}/${match.n}`}
             host={host}
             players={match.players}
             send={sendAction}

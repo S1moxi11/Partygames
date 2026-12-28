@@ -1,4 +1,4 @@
-import { ChevronLeft, Pause, Play } from 'lucide-react'
+import { ChevronLeft, ImageDown, Images, Pause, Play } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { findPlayer } from '@/core/players'
 import type { ScreenProps } from '@/games/types'
@@ -10,10 +10,13 @@ import { Confetti } from '@/ui/effects'
 import { Stage, Title } from '@/ui/layout'
 import { EndActions } from '@/ui/people'
 import { Reactions } from '@/ui/Reactions'
+import { cardVersion, SaveSheet, type Souvenir } from '@/ui/SaveSheet'
 import { Sheet } from '@/ui/Sheet'
 import { useCue } from '@/ui/useCue'
+import { chainCard, topCard } from './card'
 import type { Page, TelephoneAction, TelephoneView } from './engine'
 import { PageView } from './Pages'
+import { chainOf, topDrawings } from './souvenir'
 import { Work } from './Work'
 
 type Props = ScreenProps<TelephoneView, TelephoneAction>
@@ -117,11 +120,17 @@ function Album({ view, me, mode, host, players, send, live }: Props) {
   )
 }
 
-/** Fin de partie : toutes les chaînes restent consultables. */
+/** Fin de partie : toutes les chaînes restent consultables, et s'exportent en image. */
 function Gallery({ view, players, host, again, exit }: Props) {
   const [open, setOpen] = useState<number | null>(null)
   const books = view.books ?? []
   const [last, setLast] = useState(0)
+  const [saving, setSaving] = useState<Souvenir | null>(null)
+  const top = topDrawings(view)
+  const keepChain = (index: number) => {
+    const chain = chainOf(view, index)
+    if (chain) setSaving({ title: 'Garder la chaîne', versions: [cardVersion(chainCard(chain, players))] })
+  }
   useCue('fin', () => {
     play('win')
     buzz('good')
@@ -142,7 +151,7 @@ function Gallery({ view, players, host, again, exit }: Props) {
             const { from, to } = caption(pages)
             const authors = pages.flatMap((page) => (page.by ? [findPlayer(players, page.by)] : []))
             return (
-              <li key={index}>
+              <li key={index} className="relative">
                 <button
                   type="button"
                   className="glass w-full rounded-3xl p-4 text-left transition-transform active:scale-[0.98]"
@@ -158,19 +167,43 @@ function Gallery({ view, players, host, again, exit }: Props) {
                       est devenu <strong className="text-accent">{to || 'rien du tout'}</strong>
                     </span>
                   )}
-                  <span className="mt-3 block">
-                    <AvatarStack players={authors} max={9} />
+                  <span className="mt-3 block pr-13">
+                    <AvatarStack players={authors} max={7} />
                   </span>
                 </button>
+                <IconButton
+                  label={books.length > 1 ? `Exporter la chaîne ${index + 1}` : 'Exporter la chaîne'}
+                  className="absolute right-2.5 bottom-2.5"
+                  onClick={() => keepChain(index)}
+                >
+                  <ImageDown />
+                </IconButton>
               </li>
             )
           })}
         </ul>
+        {books.length > 1 && top.length > 1 && (
+          <Button
+            tone="glass"
+            className="mt-4"
+            icon={<Images />}
+            onClick={() =>
+              setSaving({ title: 'Garder les dessins', versions: [cardVersion(topCard(top, players))] })
+            }
+          >
+            Exporter les plus beaux dessins
+          </Button>
+        )}
       </Stage>
       <Sheet
         open={open !== null}
         onClose={() => setOpen(null)}
         title={books.length > 1 ? `Chaîne ${last + 1}` : 'L’album'}
+        footer={
+          <Button size="lg" icon={<ImageDown />} onClick={() => keepChain(last)}>
+            Exporter la chaîne
+          </Button>
+        }
       >
         <div className="flex flex-col gap-6 pt-1">
           {(books[last] ?? []).map((page, index) => (
@@ -178,6 +211,7 @@ function Gallery({ view, players, host, again, exit }: Props) {
           ))}
         </div>
       </Sheet>
+      <SaveSheet souvenir={saving} onClose={() => setSaving(null)} />
     </>
   )
 }

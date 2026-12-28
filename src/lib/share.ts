@@ -7,12 +7,16 @@ export function inviteLink(code: string): string {
 
 const cancelled = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
 
+/** Feuille de partage du téléphone. Un ordinateur en a parfois une, mais on y préfère un fichier. */
+export const canShareFile = (file: File): boolean =>
+  matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] }) === true
+
 /**
  * Enregistre une image. Sur téléphone, la feuille de partage mène à la
  * photothèque ; ailleurs, un simple téléchargement suffit.
  */
 export async function saveImage(file: File): Promise<void> {
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+  if (canShareFile(file)) {
     try {
       await navigator.share({ files: [file] })
       return

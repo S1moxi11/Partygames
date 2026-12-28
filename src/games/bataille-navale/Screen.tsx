@@ -1,6 +1,7 @@
-import { Skull, Swords } from 'lucide-react'
-import type { Player, PlayerId } from '@/core/engine'
-import { findPlayer, listNames } from '@/core/players'
+import { ImageDown, Skull, Swords } from 'lucide-react'
+import { useState } from 'react'
+import type { Player } from '@/core/engine'
+import { findPlayer } from '@/core/players'
 import type { ScreenProps } from '@/games/types'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
@@ -9,11 +10,14 @@ import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
 import { BoardStage, SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard } from '@/ui/people'
+import { cardVersion, SaveSheet, type Souvenir } from '@/ui/SaveSheet'
 import { useCue } from '@/ui/useCue'
 import { Battle } from './Battle'
+import { seaCard } from './card'
 import type { NavalAction, NavalView } from './engine'
 import { Placement } from './Placement'
 import { Hull, Marks, Sea } from './Sea'
+import { headlineOf, hullsOf, recapOf, standingsOf, type Standing } from './souvenir'
 
 type Props = ScreenProps<NavalView, NavalAction>
 
@@ -40,24 +44,18 @@ function Chart({
   players: Player[]
   className?: string
 }) {
-  const { size, wrecks } = view
-  const sunk = new Set(wrecks.map((ship) => `${ship.player}:${ship.at}:${ship.down}`))
+  const { size } = view
   return (
     <Sea size={size} label="La mer, flottes découvertes" className={className}>
-      {Object.entries(view.fleets ?? {}).flatMap(([id, ships]) =>
-        ships.map((ship) => {
-          const key = `${id}:${ship.at}:${ship.down}`
-          return (
-            <Hull
-              key={key}
-              ship={ship}
-              size={size}
-              color={findPlayer(players, id).color}
-              wreck={sunk.has(key)}
-            />
-          )
-        }),
-      )}
+      {hullsOf(view).map(({ ship, player, wreck }) => (
+        <Hull
+          key={`${player}:${ship.at}:${ship.down}`}
+          ship={ship}
+          size={size}
+          color={findPlayer(players, player).color}
+          wreck={wreck}
+        />
+      ))}
       <Marks marks={view.marks} last={[]} size={size} players={players} />
     </Sea>
   )
@@ -110,8 +108,8 @@ function Rival({ player }: { player: Player }) {
 }
 
 function End({ view, players, host, again, exit }: Props) {
-  const { winners, ranking, goal, duel } = view
-  const names = listNames(winners.map((id) => findPlayer(players, id).name))
+  const { winners, goal, duel } = view
+  const [saving, setSaving] = useState<Souvenir | null>(null)
   const several = winners.length > 1
   useCue('fin', () => {
     play('win')
@@ -133,18 +131,12 @@ function End({ view, players, host, again, exit }: Props) {
             <Avatar key={id} player={findPlayer(players, id)} size={several ? 'lg' : 'xl'} className="animate-pop" />
           ))}
         </div>
-        <Title sub={sub}>
-          {names} {several ? 'règnent' : 'règne'} sur les mers
-        </Title>
+        <Title sub={sub}>{headlineOf(view, players)}</Title>
         <SectionTitle>Classement</SectionTitle>
         <ol className="flex flex-col gap-2">
-          {ranking.map((group, index) => {
-            const rank = ranking.slice(0, index).reduce((sum, list) => sum + list.length, 1)
-            // Coulés par la même salve : même rang, le meilleur tireur en tête.
-            return [...group]
-              .sort((a, b) => (view.gained[b] ?? 0) - (view.gained[a] ?? 0))
-              .map((id) => <Sailor key={id} id={id} rank={rank} view={view} players={players} />)
-          })}
+          {standingsOf(view).map((standing) => (
+            <Sailor key={standing.id} standing={standing} players={players} />
+          ))}
         </ol>
         <SectionTitle>La mer, vue d’en haut</SectionTitle>
         <Chart
@@ -152,6 +144,21 @@ function End({ view, players, host, again, exit }: Props) {
           players={players}
           className="max-w-80 flat:max-w-[min(20rem,var(--pane-h))]"
         />
+        <Button
+          tone="glass"
+          className="mt-4"
+          icon={<ImageDown />}
+          onClick={() => {
+            const recap = recapOf(view, players)
+            if (!recap) return
+            setSaving({
+              title: 'Garder la bataille',
+              versions: [cardVersion(seaCard(recap, players))],
+            })
+          }}
+        >
+          Exporter la bataille
+        </Button>
         {view.round > 1 && (
           <>
             <SectionTitle>Scores de la soirée</SectionTitle>
@@ -159,22 +166,15 @@ function End({ view, players, host, again, exit }: Props) {
           </>
         )}
       </Stage>
+      <SaveSheet souvenir={saving} onClose={() => setSaving(null)} />
     </>
   )
 }
 
-interface SailorProps {
-  id: PlayerId
-  rank: number
-  view: NavalView
-  players: Player[]
-}
-
 /** Tableau de chasse d'un joueur. */
-function Sailor({ id, rank, view, players }: SailorProps) {
+function Sailor({ standing, players }: { standing: Standing; players: Player[] }) {
+  const { id, rank, shots, hits, sunk, points } = standing
   const player = findPlayer(players, id)
-  const { shots, hits, sunk } = view.tally[id] ?? { shots: 0, hits: 0, sunk: 0 }
-  const points = view.gained[id] ?? 0
   return (
     <li
       className="flex min-h-16 animate-rise items-center gap-3 rounded-2xl bg-white/7 px-3 py-2"

@@ -1,14 +1,21 @@
+import { ImageDown } from 'lucide-react'
+import { useState } from 'react'
 import type { Player } from '@/core/engine'
 import { findPlayer, listNames } from '@/core/players'
 import type { ScreenProps } from '@/games/types'
 import { buzz } from '@/lib/haptics'
 import { play } from '@/lib/sound'
 import { Avatar } from '@/ui/Avatar'
+import { Button } from '@/ui/Button'
 import { Confetti } from '@/ui/effects'
 import { SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard } from '@/ui/people'
+import { cardVersion, SaveSheet, type Souvenir } from '@/ui/SaveSheet'
 import { useCue } from '@/ui/useCue'
+import { insightCard } from './card'
 import type { Award, InsightAction, InsightView } from './engine'
+import { momentsFrom } from './journal'
+import { headlineOf, recapOf } from './souvenir'
 
 type Props = ScreenProps<InsightView, InsightAction>
 
@@ -31,9 +38,17 @@ const AWARDS: Record<Award['kind'], { title: string; detail(award: Award): strin
   },
 }
 
-export function End({ view, players, host, again, exit }: Props) {
-  const best = Math.max(0, ...Object.values(view.scores))
-  const winners = players.filter(({ id }) => best > 0 && view.scores[id] === best)
+export function End({ view, match, players, host, again, exit }: Props) {
+  const { winners, text } = headlineOf(view, players)
+  const [saving, setSaving] = useState<Souvenir | null>(null)
+  const keep = () => {
+    const recap = recapOf(view, players, momentsFrom(match))
+    if (!recap) return
+    setSaving({
+      title: 'Garder les révélations',
+      versions: [cardVersion(insightCard(recap, players))],
+    })
+  }
   useCue('fin', () => {
     play('win')
     buzz('good')
@@ -53,9 +68,7 @@ export function End({ view, players, host, again, exit }: Props) {
           ))}
         </div>
         <Title sub={winners.length > 0 ? 'Personne ici n’a plus de secrets.' : 'Vous avez encore tout à découvrir.'}>
-          {winners.length > 0
-            ? `${listNames(winners.map(({ name }) => name))} ${winners.length > 1 ? 'lisent' : 'lit'} dans les pensées`
-            : 'Vous restez des énigmes'}
+          {text}
         </Title>
         {view.awards.length > 0 && (
           <ul className="mb-2 grid grid-cols-2 gap-2.5">
@@ -66,6 +79,9 @@ export function End({ view, players, host, again, exit }: Props) {
         )}
         <SectionTitle>Scores</SectionTitle>
         <ScoreBoard players={players} scores={view.scores} />
+        <Button tone="glass" className="mt-4" icon={<ImageDown />} onClick={keep}>
+          Exporter les révélations
+        </Button>
         {view.quotes.length > 0 && (
           <>
             <SectionTitle>Portraits à encadrer</SectionTitle>
@@ -84,6 +100,7 @@ export function End({ view, players, host, again, exit }: Props) {
           </>
         )}
       </Stage>
+      <SaveSheet souvenir={saving} onClose={() => setSaving(null)} />
     </>
   )
 }

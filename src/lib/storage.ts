@@ -36,3 +36,21 @@ export function savedKeys(start: string): string[] {
     return []
   }
 }
+
+/** Comme `load`, le temps de la session : tout s'efface en fermant l'application. */
+export function recall<T>(key: string): T | null {
+  try {
+    const raw = sessionStorage.getItem(PREFIX + key)
+    return raw === null ? null : (JSON.parse(raw) as T)
+  } catch {
+    return null
+  }
+}
+
+export function remember(key: string, value: unknown): void {
+  try {
+    sessionStorage.setItem(PREFIX + key, JSON.stringify(value))
+  } catch {
+    // Stockage indisponible : on s'en passe.
+  }
+}

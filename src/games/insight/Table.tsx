@@ -12,6 +12,8 @@ import { useCue } from '@/ui/useCue'
 import { SkipQuestion } from './Answer'
 import { POINTS, type InsightAction, type InsightView } from './engine'
 import { Head } from './Head'
+import { keepMoments } from './journal'
+import { pointedMoment, toldMoment } from './souvenir'
 
 type Props = ScreenProps<InsightView, InsightAction>
 
@@ -54,7 +56,7 @@ function Aloud({ view, players, now, send }: Props) {
   )
 }
 
-function Told({ view, players, now, send }: Props) {
+function Told({ view, match, players, now, send }: Props) {
   const { picked, toggle } = usePicked(true)
   const { target } = view.question
   const others = players.filter(({ id }) => id !== target)
@@ -65,7 +67,13 @@ function Told({ view, players, now, send }: Props) {
   return (
     <Stage
       footer={
-        <Button size="lg" onClick={() => send({ type: 'juger', right: picked })}>
+        <Button
+          size="lg"
+          onClick={() => {
+            keepMoments(match, toldMoment(view, picked, players.length))
+            send({ type: 'juger', right: picked })
+          }}
+        >
           {picked.length > 0
             ? `${POINTS.cible} points pour ${listNames(picked.map((id) => findPlayer(players, id).name))}`
             : 'Personne n’a trouvé'}
@@ -83,7 +91,7 @@ function Told({ view, players, now, send }: Props) {
 }
 
 /** On répond à voix haute, la personne visée choisit. */
-function Muse({ view, players, now, send }: Props) {
+function Muse({ view, match, players, now, send }: Props) {
   const { picked, toggle } = usePicked(false)
   const target = findPlayer(players, view.question.target)
   return (
@@ -93,7 +101,10 @@ function Muse({ view, players, now, send }: Props) {
           <Button
             size="lg"
             disabled={picked.length === 0}
-            onClick={() => send({ type: 'designer', targets: picked })}
+            onClick={() => {
+              keepMoments(match, pointedMoment(view, picked))
+              send({ type: 'designer', targets: picked })
+            }}
           >
             {picked.length > 0
               ? `${POINTS.portrait} points pour ${findPlayer(players, picked[0]).name}`
@@ -117,7 +128,7 @@ function Muse({ view, players, now, send }: Props) {
 }
 
 /** Trois, deux, un : tout le monde montre quelqu'un du doigt. */
-function Pointing({ view, players, now, send }: Props) {
+function Pointing({ view, match, players, now, send }: Props) {
   const { picked, toggle } = usePicked(true)
   return (
     <Stage
@@ -126,7 +137,10 @@ function Pointing({ view, players, now, send }: Props) {
           <Button
             size="lg"
             disabled={picked.length === 0}
-            onClick={() => send({ type: 'designer', targets: picked })}
+            onClick={() => {
+              keepMoments(match, pointedMoment(view, picked))
+              send({ type: 'designer', targets: picked })
+            }}
           >
             {picked.length > 0
               ? `C’est ${listNames(picked.map((id) => findPlayer(players, id).name))}`

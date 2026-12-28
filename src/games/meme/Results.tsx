@@ -8,7 +8,8 @@ import { Confetti } from '@/ui/effects'
 import { SectionTitle, Stage, Title } from '@/ui/layout'
 import { EndActions, ScoreBoard } from '@/ui/people'
 import { Podium, PODIUM_MS } from '@/ui/Podium'
-import { MemeCard, SaveSheet, Thumbnails } from './Album'
+import { SaveSheet, type Souvenir } from '@/ui/SaveSheet'
+import { MemeCard, souvenirOf, Thumbnails } from './Album'
 import type { Meme as MemeData, MemeAction, MemeView } from './engine'
 
 type Props = ScreenProps<MemeView, MemeAction>
@@ -26,7 +27,8 @@ function useSuspense(): boolean {
 /** Fin de manche : podium, puis les mèmes signés. */
 export function Round({ view, players, host, send }: Props) {
   const shown = useSuspense()
-  const [saving, setSaving] = useState<MemeData | null>(null)
+  const [saving, setSaving] = useState<Souvenir | null>(null)
+  const keep = (meme: MemeData) => setSaving(souvenirOf(view, meme, players))
   const { results } = view
   const top = results[0]!
   const flop = results.every(({ points }) => points === 0)
@@ -51,7 +53,7 @@ export function Round({ view, players, host, send }: Props) {
         {(shown || flop) && (
           <div className="animate-rise">
             <SectionTitle>{flop ? 'Les mèmes' : 'Le mème de la manche'}</SectionTitle>
-            <MemeCard meme={top} players={players} onSave={() => setSaving(top)} />
+            <MemeCard meme={top} players={players} onSave={() => keep(top)} />
             {results.length > 1 && !flop && <SectionTitle>Les autres mèmes</SectionTitle>}
             {/* Deux par rangée quand il y a la place, sur une tablette par exemple. */}
             <div className={cx('@container', flop && 'mt-3')}>
@@ -61,7 +63,7 @@ export function Round({ view, players, host, send }: Props) {
                     key={meme.author}
                     meme={meme}
                     players={players}
-                    onSave={() => setSaving(meme)}
+                    onSave={() => keep(meme)}
                   />
                 ))}
               </div>
@@ -69,7 +71,7 @@ export function Round({ view, players, host, send }: Props) {
           </div>
         )}
       </Stage>
-      <SaveSheet meme={saving} onClose={() => setSaving(null)} />
+      <SaveSheet souvenir={saving} onClose={() => setSaving(null)} />
     </>
   )
 }
@@ -77,7 +79,8 @@ export function Round({ view, players, host, send }: Props) {
 /** Fin de partie : grand podium, mème de la soirée et album complet. */
 export function End({ view, players, host, again, exit }: Props) {
   const shown = useSuspense()
-  const [saving, setSaving] = useState<MemeData | null>(null)
+  const [saving, setSaving] = useState<Souvenir | null>(null)
+  const keep = (meme: MemeData) => setSaving(souvenirOf(view, meme, players))
   const { results, scores } = view
   const best = Math.max(0, ...Object.values(scores))
   const winners = players.filter(({ id }) => best > 0 && scores[id] === best)
@@ -101,7 +104,7 @@ export function End({ view, players, host, again, exit }: Props) {
                 <SectionTitle aside={`signé ${findPlayer(players, top.author).name}`}>
                   Le mème de la soirée
                 </SectionTitle>
-                <MemeCard meme={top} players={players} onSave={() => setSaving(top)} />
+                <MemeCard meme={top} players={players} onSave={() => keep(top)} />
               </>
             )}
             <SectionTitle>Scores</SectionTitle>
@@ -109,13 +112,13 @@ export function End({ view, players, host, again, exit }: Props) {
             {results.length > 1 && (
               <>
                 <SectionTitle>L’album</SectionTitle>
-                <Thumbnails memes={results} players={players} onOpen={setSaving} />
+                <Thumbnails memes={results} players={players} onOpen={keep} />
               </>
             )}
           </div>
         )}
       </Stage>
-      <SaveSheet meme={saving} onClose={() => setSaving(null)} />
+      <SaveSheet souvenir={saving} onClose={() => setSaving(null)} />
     </>
   )
 }
