@@ -5,7 +5,7 @@ import type { Ambiance, TelephoneConfig } from './engine'
 const MOODS: { value: Ambiance; label: string; hint: string }[] = [
   { value: 'fun', label: 'Fun', hint: 'Absurde, visuel et tous publics.' },
   { value: 'melange', label: 'Mélange', hint: 'Les deux paquets battus ensemble, entre adultes.' },
-  { value: 'hot', label: 'Hot 18+', hint: 'Coquin et à double sens, entre adultes.' },
+  { value: 'hot', label: 'Hot 18+', hint: 'Coquin, trash et humour noir, entre adultes.' },
 ]
 
 const WRITE = [
