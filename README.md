@@ -1,13 +1,36 @@
-# PartyGames
+<div align="center">
 
-Douze jeux de soirée en français, dans une application web à installer sur l’écran d’accueil d’un iPhone ou d’un Android. Sans App Store, sans compte, sans serveur à gérer.
+# 🎉 PartyGames
 
-**Jouer : <https://s1moxi11.github.io/Partygames/>**
+**Douze jeux de soirée en français : un seul téléphone pour tous, ou chacun le sien.**
 
-- **1 téléphone** : l’appareil passe de main en main. Un écran « Passe le téléphone à… » protège chaque secret. Fonctionne sans Internet.
-- **Multi-téléphones** : une personne ouvre un salon, les autres entrent avec un code à 4 lettres ou un QR code. Un pseudo suffit.
+<img alt="React 19" src="https://img.shields.io/badge/React-19-20232a?style=for-the-badge&logo=react&logoColor=61dafb">
+<img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178c6?style=for-the-badge&logo=typescript&logoColor=white">
+<img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646cff?style=for-the-badge&logo=vite&logoColor=white">
+<img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-0ea5e9?style=for-the-badge&logo=tailwindcss&logoColor=white">
+<img alt="PeerJS WebRTC" src="https://img.shields.io/badge/PeerJS-WebRTC-f59e0b?style=for-the-badge&logo=webrtc&logoColor=white">
+<img alt="PWA installable" src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=for-the-badge&logo=pwa&logoColor=white">
 
-## Les jeux
+<a href="https://s1moxi11.github.io/Partygames/"><img alt="▶ Jouer en ligne" src="https://img.shields.io/badge/▶_Jouer_en_ligne-ff5d9e?style=for-the-badge&logo=githubpages&logoColor=white" height="44"></a>
+
+[s1moxi11.github.io/Partygames/](https://s1moxi11.github.io/Partygames/)
+
+<a href="https://s1moxi11.github.io/Partygames/"><img src="assets/hero.webp" alt="Accueil de PartyGames sur ordinateur et sur téléphone" width="100%"></a>
+
+[Présentation](#présentation) · [Fonctionnalités](#fonctionnalités-principales) · [Stack](#stack-technique) · [Installation](#installation--lancement)
+
+</div>
+
+## Présentation
+
+PartyGames réunit douze jeux de soirée dans une application web qui s’installe sur l’écran d’accueil d’un iPhone ou d’un Android. Pas d’App Store, pas de compte, pas de serveur à gérer.
+
+- 📱 **1 téléphone** : l’appareil passe de main en main, un écran « Passe le téléphone à… » protège chaque secret. Fonctionne sans Internet.
+- 📡 **Multi-téléphones** : une personne ouvre un salon, les autres entrent avec un code à 4 lettres ou un QR code.
+
+<p align="center"><img src="assets/parties.webp" alt="Bataille Navale, Undercover et La Bombe en pleine partie" width="100%"></p>
+
+## Fonctionnalités principales
 
 | Jeu | Modes | Joueurs | Durée | Contenu |
 | --- | --- | --- | --- | --- |
@@ -24,24 +47,76 @@ Douze jeux de soirée en français, dans une application web à installer sur l�
 | **Make It Meme** | 1 tel, multi-tel | 3 à 12 | 15 min | 300 vrais mèmes en photo, 94 thèmes |
 | **Blanc-Manger Coco** | 1 tel, multi-tel | 3 à 12 | 25 min | 174 cartes bleues, 448 blanches |
 
-Les cartes déjà vues sont mises de côté d’une soirée à l’autre, jusqu’à ce que le paquet soit épuisé.
+- 🤳 **Un selfie par joueur**, qui reste dans le téléphone et ne part que vers ceux du salon.
+- 🖼️ **Des souvenirs à partager** : Téléphone Dessiné, Bataille Navale, Insight et Make It Meme finissent par une image à garder.
+- 🔄 **Reconnexion automatique** : même joueur, même rôle, mêmes points après une coupure.
+- 🃏 **Pas de redite** : les cartes déjà vues sont mises de côté d’une soirée à l’autre.
+- 🔞 **Ambiance « Hot 18+ »** facultative dans trois jeux, éteinte au départ.
 
-Au Petit Bac, personne ne juge sa propre réponse : il faut la majorité des autres joueurs pour changer un verdict.
+## Stack technique
 
-### Les quatre derniers arrivés
+| Domaine | Outils |
+| --- | --- |
+| Interface | React 19, TypeScript, Tailwind CSS 4, Framer Motion |
+| État | Zustand, `localStorage` |
+| Multijoueur | PeerJS (WebRTC) : l’hôte fait autorité, chacun ne reçoit que sa propre vue |
+| Hors ligne | `vite-plugin-pwa`, Workbox |
+| Son | Web Audio, entièrement synthétisé |
+| Qualité et mise en ligne | Vitest, Oxlint, GitHub Actions, GitHub Pages |
+
+## Installation & Lancement
+
+### Sur ton téléphone
+
+**iPhone et iPad** : ouvre le lien dans **Safari**, touche **Partager**, puis **Sur l’écran d’accueil**.
+
+**Android** : ouvre le lien dans **Chrome**, puis touche **Installer** sur l’accueil de PartyGames, ou le menu **⋮ > Ajouter à l’écran d’accueil**.
+
+Ouvre l’application une première fois avec Internet. Le mode 1 téléphone marche ensuite partout, même en avion.
+
+### En local
+
+Il faut [Node.js](https://nodejs.org) 22.22 ou plus récent.
+
+```bash
+git clone https://github.com/S1moxi11/Partygames.git
+cd Partygames
+npm install
+npm run dev
+```
+
+Le site s’ouvre sur <http://localhost:5173>. Vite affiche aussi une adresse « Network » pour essayer depuis un téléphone du même Wi-Fi ; sans HTTPS, la caméra y est désactivée.
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Vérification des types, puis build de production dans `dist/` |
+| `npm run preview` | Sert le build sur <http://localhost:4173/Partygames/> |
+| `npm test` | Tests des moteurs de jeu, du salon et des bases de données |
+| `npm run lint` | Analyse statique |
+
+## Pour aller plus loin
+
+<details>
+<summary><b>Règles des quatre derniers jeux arrivés</b></summary>
 
 - **Bataille Navale.** Toutes les flottes se cachent sur la même grille, de 8 × 8 à 14 × 14. On tire chacun son tour ou en salve, tous ensemble. Coulé, tu passes spectateur et tu vois toute la mer. Sur un seul téléphone : duel, tournoi ou arène.
 - **Insight.** Quatre épreuves pour vérifier que vous vous connaissez : retrouver qui a écrit quoi, deviner la réponse de quelqu’un, faire son portrait, désigner « qui d’entre nous ».
 - **Make It Meme.** Tout le monde légende la même photo, un vrai mème connu, puis les mèmes défilent sans nom. Chacun note Génial, Bof ou Nul, sauf le sien. À la fin, podium et souvenir en image.
 - **Blanc-Manger Coco.** Le Maître lit une phrase à trou, les autres la complètent avec une carte de leur main, et il couronne la plus drôle sans savoir de qui elle vient.
 
-### Un selfie par joueur
+</details>
+
+<details>
+<summary><b>Selfies, souvenirs, écrans et ambiance 18+</b></summary>
+
+**Un selfie par joueur**
 
 À la création du profil, l’application ouvre la caméra avant pour tirer le portrait de chacun. Sans caméra, ou si quelqu’un préfère s’en passer, une photo importée ou un avatar font l’affaire.
 
 Le portrait est réduit à 192 pixels de côté, 6 à 8 Ko. Il reste dans le téléphone et ne part que vers ceux du salon, une seule fois chacun. Les autres téléphones l’oublient en fermant l’application.
 
-### Les souvenirs de fin de partie
+**Les souvenirs de fin de partie**
 
 Quatre jeux se terminent par une image à garder ou à envoyer aux copains, en 1080 × 1080 ou 1080 × 1350 :
 
@@ -54,55 +129,20 @@ Le bouton ouvre la feuille de partage du téléphone. Là où elle n’existe pa
 
 L’image se fabrique sur le téléphone qui la demande, à partir de ce que son écran a déjà le droit de montrer. Rien ne circule dans le salon, et la carte ne contient ni code, ni lien, ni date.
 
-### Tous les écrans
+**Tous les écrans**
 
 Tout se mesure dans une unité qui suit la taille de l’écran : les proportions restent les mêmes, du téléphone de 320 pixels de large à la tablette posée au milieu de la table. Un dessin, une grille ou un mème prend la place que lui laissent les boutons, jamais l’inverse. Écran couché, il passe à gauche et le reste s’empile à droite.
 
 Sur iPhone, la page descend derrière la barre de Safari ou jusqu’au bord de l’écran, et les boutons restent au-dessus. Pour que ça tienne, rien n’est en `position: fixed` : Safari découpe ces éléments avant le bas de l’écran. En cas de doute, l’accueil affiche dans **Réglages** la version installée et les hauteurs annoncées par le téléphone.
 
-### Ambiance « Hot 18+ »
+**Ambiance « Hot 18+ »**
 
 Téléphone Dessiné, Le Faux Artiste et Blanc-Manger Coco ont un paquet pour adultes, coquin ou d’humour noir, à activer dans les réglages de la partie. Il est éteint au départ. Dans Blanc-Manger Coco, les cartes qui parlent de famille, d’enfance ou d’animaux quittent le jeu dès qu’il est allumé.
 
-## Lancer en local
+</details>
 
-Il faut [Node.js](https://nodejs.org) 22 ou plus récent.
-
-```bash
-npm install && npm run dev
-```
-
-Ouvre ensuite <http://localhost:5173>. Vite affiche aussi une adresse « Network » pour essayer depuis un téléphone relié au même Wi-Fi. Sur cette adresse sans HTTPS, les navigateurs désactivent la caméra : entre dans le salon avec le code.
-
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm run build` | Vérification des types, puis build de production dans `dist/` |
-| `npm run preview` | Sert le build sur <http://localhost:4173/Partygames/> |
-| `npm test` | Tests des moteurs de jeu, du salon et des bases de données |
-| `npm run lint` | Analyse statique |
-
-## Mettre en ligne avec GitHub Pages
-
-1. Dans le dépôt, ouvre **Settings > Pages**. Sous « Build and deployment », choisis **Source : GitHub Actions**.
-2. Pousse sur la branche `main`. Le workflow [`deploy.yml`](.github/workflows/deploy.yml) lance le lint, les tests et le build, puis met le site en ligne.
-3. L’adresse apparaît dans **Settings > Pages** et dans l’onglet **Actions**.
-
-Chaque `git push` sur `main` met ensuite le site à jour. Pour redéployer sans rien changer : **Actions > Déploiement GitHub Pages > Run workflow**.
-
-Le chemin du site (`/Partygames/`) est lu dans la configuration de Pages : un dépôt renommé ou un domaine personnalisé fonctionnent sans modifier le code. Les adresses utilisent un `#` (`HashRouter`), donc aucune page ne tombe en 404.
-
-Quand une nouvelle version est en ligne, l’application déjà installée propose de se mettre à jour depuis l’accueil, jamais pendant une partie.
-
-## Installer sur le téléphone
-
-**iPhone et iPad** : ouvre le lien dans **Safari**, touche **Partager**, puis **Sur l’écran d’accueil**.
-
-**Android** : ouvre le lien dans **Chrome**, puis touche **Installer** sur l’accueil de PartyGames, ou le menu **⋮ > Ajouter à l’écran d’accueil**.
-
-Ouvre l’application une première fois avec Internet. Le mode 1 téléphone marche ensuite partout, même en avion.
-
-## Comment ça marche
+<details>
+<summary><b>Architecture, réseau et reconnexion</b></summary>
 
 ### Arborescence
 
@@ -166,7 +206,10 @@ Certains Wi-Fi d’hôtel, d’école ou d’entreprise empêchent les appareils
 
 Pour utiliser ton propre serveur de mise en relation, copie `.env.example` en `.env.local` et renseigne son adresse.
 
-## Ajouter du contenu
+</details>
+
+<details>
+<summary><b>Ajouter du contenu</b></summary>
 
 Les mots, questions et cartes sont dans `src/data/*.json`. Complète les listes, puis lance `npm test` : les tests signalent les doublons et les entrées mal formées.
 
@@ -196,6 +239,19 @@ Les textes français utilisent des espaces insécables avant `:`, `;`, `?` et `!
 2. Empile dans `card.ts` les blocs de `src/lib/cardBlocks.ts` (titre, vainqueurs, classement, phrase) ou les tiens. `src/lib/exportCard.ts` s’occupe du fond, des portraits, de la mise à l’échelle et du fichier.
 3. Dans l’écran de fin, ouvre `SaveSheet` avec `cardVersion(maCarte)`.
 
-## Technologies
+</details>
 
-React 19, TypeScript, Vite, Tailwind CSS 4, PeerJS, Framer Motion et Zustand. Les sons sont synthétisés avec Web Audio, et les polices sont embarquées : l’application ne charge rien depuis un autre site.
+<details>
+<summary><b>Mettre en ligne avec GitHub Pages</b></summary>
+
+1. Dans le dépôt, ouvre **Settings > Pages**. Sous « Build and deployment », choisis **Source : GitHub Actions**.
+2. Pousse sur la branche `main`. Le workflow [`deploy.yml`](.github/workflows/deploy.yml) lance le lint, les tests et le build, puis met le site en ligne.
+3. L’adresse apparaît dans **Settings > Pages** et dans l’onglet **Actions**.
+
+Chaque `git push` sur `main` met ensuite le site à jour. Pour redéployer sans rien changer : **Actions > Déploiement GitHub Pages > Run workflow**.
+
+Le chemin du site (`/Partygames/`) est lu dans la configuration de Pages : un dépôt renommé ou un domaine personnalisé fonctionnent sans modifier le code. Les adresses utilisent un `#` (`HashRouter`), donc aucune page ne tombe en 404.
+
+Quand une nouvelle version est en ligne, l’application déjà installée propose de se mettre à jour depuis l’accueil, jamais pendant une partie.
+
+</details>
